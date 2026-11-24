@@ -24,6 +24,10 @@ struct TrainingHomeScreen: View {
 
                     if let active = model.active {
                         activePanel(active)
+                        Perk(.strength, size: 170)
+                            .foregroundStyle(colors.strain)
+                            .glow(colors.strain, radius: 6)
+                            .frame(maxWidth: .infinity)
                     } else {
                         ChoiceToggle(choices: TrainingDay.allCases.map { ($0, "\($0.letter) · \($0.weekdayTitle)") },
                                      selection: $day, color: colors.strain)
@@ -32,10 +36,13 @@ struct TrainingHomeScreen: View {
                         planPanel
 
                         Panel {
-                            Toggle(isOn: $intro) {
-                                Text("Вводные недели").font(RingsFont.mono(15))
+                            HStack(spacing: 12) {
+                                Perk(.intro, size: 56).foregroundStyle(intro ? colors.strain : Phosphor.phd)
+                                Toggle(isOn: $intro) {
+                                    Text("Вводные недели").font(RingsFont.mono(15))
+                                }
+                                .tint(colors.strain)
                             }
-                            .tint(colors.strain)
                             Note(text: "1–2 подхода, запас 4–5 повторов. Первые две недели и после перерыва.")
                             if model.suggestsIntro, !intro, let days = model.daysSinceLastSession {
                                 Note(text: "Перерыв \(days) дн. — программа советует начать с вводных недель.")
@@ -49,8 +56,11 @@ struct TrainingHomeScreen: View {
                         }
                         .environment(\.ringScale, 1.3)
 
-                        Note(text: location == .home ? TrainingText.homeHint : TrainingText.gymHint)
-                            .padding(.horizontal, 4)
+                        HStack(alignment: .top, spacing: 12) {
+                            Perk(location == .home ? .home : .gym, size: 84).foregroundStyle(colors.strain)
+                            Note(text: location == .home ? TrainingText.homeHint : TrainingText.gymHint)
+                        }
+                        .padding(.horizontal, 4)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -288,7 +298,7 @@ struct WorkoutScreen: View {
             if exercise.name.contains(" / ") || exercise.name.contains(" или ") {
                 VariantField(model: model, slotId: exercise.slotId, note: exercise.note ?? "", color: colors.strain)
             }
-            Note(text: session.intro ? TrainingText.introHint
+            FoldNote(title: "КАК ПРИБАВЛЯТЬ", text: session.intro ? TrainingText.introHint
                  : session.location == .home ? TrainingText.homeHint : TrainingText.gymHint)
         }
     }
@@ -304,6 +314,7 @@ struct WorkoutScreen: View {
                         .foregroundStyle(colors.energy)
                         .glow(colors.energy, radius: 8)
                     Spacer()
+                    Perk(.rest, size: 72).foregroundStyle(colors.energy)
                 }
                 SegmentBar(percent: (1 - left / total) * 100, color: colors.energy)
                 HStack(spacing: 8) {
@@ -322,6 +333,10 @@ struct WorkoutScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 TerminalHeader(title: "ТРЕНИРОВКА ЗАПИСАНА")
                     .padding(.top, 12)
+                Perk(.workoutDone, size: 150)
+                    .foregroundStyle(colors.strain)
+                    .glow(colors.strain, radius: 6)
+                    .frame(maxWidth: .infinity)
                 Panel {
                     ScoreHeader(value: "\(session.doneSetCount)", color: colors.strain,
                                 lineOne: "подходов", lineTwo: "\(session.title) · \(Display.duration(session.duration))")
@@ -468,8 +483,12 @@ struct TrainingHistoryScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     BackBar(title: "ИСТОРИЯ", color: colors.strain) { EmptyView() }
+                    if !model.sessions.isEmpty { Perk(.history, size: 130).foregroundStyle(colors.strain).frame(maxWidth: .infinity) }
                     if model.sessions.isEmpty {
-                        Panel { Note(text: "Журнал пуст. Завершённые тренировки появятся здесь.") }
+                        Panel {
+                            Perk(.empty, size: 150).foregroundStyle(Phosphor.phd).frame(maxWidth: .infinity)
+                            Note(text: "Журнал пуст. Завершённые тренировки появятся здесь.")
+                        }
                     } else {
                         Panel(title: "ТРЕНИРОВОК: \(model.sessions.count)") {
                             VStack(spacing: 14) {
@@ -550,8 +569,11 @@ struct SessionDetailScreen: View {
                     BackBar(title: model.session(id)?.title ?? "ТРЕНИРОВКА", color: colors.strain) { EmptyView() }
                     if let session = model.session(id) {
                         Panel {
-                            ScoreHeader(value: "\(session.doneSetCount)", color: colors.strain, lineOne: "подходов",
-                                        lineTwo: "\(session.dateTitle) · \(Display.clock(session.startedAt))")
+                            HStack(alignment: .bottom, spacing: 8) {
+                                ScoreHeader(value: "\(session.doneSetCount)", color: colors.strain, lineOne: "подходов",
+                                            lineTwo: "\(session.dateTitle) · \(Display.clock(session.startedAt))")
+                                Perk(.session, size: 96).foregroundStyle(colors.strain)
+                            }
                             MetricRow(label: "ДЛИТЕЛЬНОСТЬ", value: Display.duration(session.duration))
                             if session.intro { MetricRow(label: "РЕЖИМ", value: "ВВОДНЫЕ НЕДЕЛИ") }
                             if let kcal = session.kcal {
@@ -625,6 +647,7 @@ struct ExerciseProgressScreen: View {
 
                     if let best, let latest = history.first {
                         Panel(title: "ЛУЧШИЙ ПОДХОД") {
+                            Perk(.record, size: 96).foregroundStyle(colors.strain).frame(maxWidth: .infinity)
                             ScoreHeader(value: TrainingText.set(best.set, in: best.exercise), color: colors.strain,
                                         lineOne: Display.dayMonth(best.date).lowercased(),
                                         lineTwo: best.exercise.perSide?.suffix ?? "")
@@ -653,6 +676,7 @@ struct ExerciseProgressScreen: View {
                                 .font(RingsFont.mono(11))
                                 .foregroundStyle(Phosphor.phd)
                             } else {
+                                Perk(.progress, size: 110).foregroundStyle(Phosphor.phd).frame(maxWidth: .infinity)
                                 Note(text: "График появится после второй тренировки с этим упражнением.")
                             }
                         }
@@ -696,8 +720,11 @@ struct WhoopHintPanel: View {
 
     var body: some View {
         Panel(title: "КАК ЭТО ПОПАДАЕТ В WHOOP") {
-            Note(text: "Дао-Бой записывает силовые и медитации в Apple Health, а WHOOP забирает их оттуда сам. Включите один раз: в приложении WHOOP откройте меню → Integrations → Apple Health и разрешите чтение тренировок и минут осознанности (названия пунктов в WHOOP могут отличаться).")
-            Note(text: "Пульс и нагрузку WHOOP считает по своему браслету. Если он сам распознал активность в это же время, копия из Здоровья не добавится — в приложении такие записи склеиваются в одну.")
+            Perk(.whoop, size: 110).foregroundStyle(Phosphor.ph).frame(maxWidth: .infinity)
+            StepRow(glyph: .heart, text: "Дао-Бой пишет силовые и медитации в Apple Health")
+            StepRow(glyph: .link, text: "В WHOOP: меню → Integrations → Apple Health")
+            StepRow(glyph: .listChecks, text: "Разрешите тренировки и минуты осознанности")
+            FoldNote(text: "Включается один раз; названия пунктов в WHOOP могут отличаться. Пульс и нагрузку WHOOP считает по своему браслету. Если он сам распознал активность в это же время, копия из Здоровья не добавится — в приложении такие записи склеиваются в одну.")
             if dismissible {
                 BoxButton(title: "ПОНЯТНО, БОЛЬШЕ НЕ ПОКАЗЫВАТЬ", color: Phosphor.phd) {
                     model.settings.whoopHintDismissed = true

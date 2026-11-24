@@ -20,7 +20,7 @@ struct SettingsView: View {
                         MetricRow(label: "APPLE HEALTH", value: HealthReader.shared.isAvailable ? "ПОДКЛЮЧЕНО" : "НЕДОСТУПНО")
                         Button("Запросить доступ к Здоровью") { Task { await model.requestHealthAccess(); await model.refresh() } }
                             .font(RingsFont.mono(14))
-                        Note(text: "Отдельные типы данных включаются в Настройки → Здоровье → Доступ к данным → Дао-Бой.")
+                        FoldNote(text: "Отдельные типы данных включаются в Настройки → Здоровье → Доступ к данным → Дао-Бой.")
                         Divider().overlay(Phosphor.dim)
                         MetricRow(label: "WHOOP", value: whoop.connected ? "ПОДКЛЮЧЁН" : "НЕ ПОДКЛЮЧЁН")
                         if whoop.connected {
@@ -32,7 +32,7 @@ struct SettingsView: View {
                                 .font(RingsFont.mono(14))
                                 .disabled(whoop.busy)
                         }
-                        Note(text: "Если WHOOP подключён, нагрузка и восстановление берутся из него, остальное — из Apple Health.")
+                        FoldNote(text: "Если WHOOP подключён, нагрузка и восстановление берутся из него, остальное — из Apple Health.")
                     }
 
                     WhoopHintPanel(model: training, dismissible: false)
@@ -43,7 +43,7 @@ struct SettingsView: View {
                                 .font(RingsFont.mono(15))
                         }
                         MetricRow(label: "ТРЕНИРОВОК В ЖУРНАЛЕ", value: "\(training.sessions.count)")
-                        Note(text: "Журнал хранится только на этом iPhone. Тренировки также записываются в Здоровье: с часами — с пульсом и калориями, без часов — с оценкой калорий по весу тела.")
+                        FoldNote(text: "Журнал хранится только на этом iPhone. Тренировки также записываются в Здоровье: с часами — с пульсом и калориями, без часов — с оценкой калорий по весу тела.")
                     }
 
                     Panel(title: "ЦЕЛИ") {
@@ -101,7 +101,8 @@ struct SettingsView: View {
                     }
 
                     Panel(title: "О ПРИЛОЖЕНИИ") {
-                        Note(text: "Кольца — инструмент самоконтроля, а не цель. Нагрузка и Ци опираются на физиологию (пульс, ВСР, сон); осознанность — только на время практики. Духовные понятия здесь — рамка для мотивации, а не то, что можно измерить.")
+                        Perk(.settings, size: 110).foregroundStyle(Phosphor.phd).frame(maxWidth: .infinity)
+                        FoldNote(text: "Кольца — инструмент самоконтроля, а не цель. Нагрузка и Ци опираются на физиологию (пульс, ВСР, сон); осознанность — только на время практики. Духовные понятия здесь — рамка для мотивации, а не то, что можно измерить.")
                         Link("Политика конфиденциальности", destination: URL(string: "https://rings-tracker.vercel.app/privacy")!)
                             .font(RingsFont.mono(14))
                     }
@@ -125,7 +126,7 @@ struct SettingsView: View {
                             Text("Демо-данные прототипа").font(RingsFont.mono(15))
                         }
                         .tint(Phosphor.ph)
-                        Note(text: "Показывает и отправляет на часы ровно те значения, что в прототипе (68 · 80 · 9 мин).")
+                        FoldNote(text: "Показывает и отправляет на часы ровно те значения, что в прототипе (68 · 80 · 9 мин).")
                     }
                     #endif
                 }

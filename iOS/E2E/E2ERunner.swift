@@ -267,8 +267,21 @@ final class E2ERunner {
         }
         check(navigator.open(URL(string: "trackerrings://meditation")!) && navigator.path == [.meditation], "trackerrings://meditation opens the timer")
         await shot("08-meditation")
+        check(navigator.open(URL(string: "trackerrings://stretch")!) && navigator.path == [.stretch], "trackerrings://stretch opens the stretching")
+        await shot("19-stretch")
+        let stretch = StretchModel.shared
+        let before = stretch.log.target("butterfly")
+        stretch.toggle("butterfly")
+        check(stretch.doneToday == 1 && stretch.log.target("butterfly") == before + 1, "a ticked stretch is one second longer next time")
+        await shot("20-stretch-ticked")
+        stretch.toggle("butterfly")
+        check(stretch.doneToday == 0 && stretch.log.target("butterfly") == before, "unticking takes the second back")
         navigator.path = [.settings]
         await shot("09-settings")
+        for (route, name) in [(PhoneRoute.strain, "15-strain"), (.energy, "16-energy"), (.mind, "17-mind"), (.trainingHistory, "18-history-list")] {
+            navigator.path = [route]
+            await shot(name)
+        }
         check(navigator.open(URL(string: "trackerrings://today")!) && navigator.path.isEmpty, "trackerrings://today returns to the rings")
         check(!navigator.open(URL(string: "trackerrings://whoop?x=1")!), "the WHOOP sign-in link is left to its sheet")
     }

@@ -65,6 +65,7 @@ final class Navigator: ObservableObject {
         switch url.host {
         case "training", "workout": path = [.training]
         case "meditation": path = [.meditation]
+        case "stretch": path = [.stretch]
         case "today": path = []
         default: return false // `whoop` belongs to the sign-in sheet
         }
@@ -92,6 +93,7 @@ struct RootView: View {
                         case .session(let id): SessionDetailScreen(model: TrainingModel.shared, id: id)
                         case .exercise(let id): ExerciseProgressScreen(model: TrainingModel.shared, exerciseId: id)
                         case .meditation: MeditationScreen(timer: MeditationTimer.shared, training: TrainingModel.shared)
+                        case .stretch: StretchScreen(model: StretchModel.shared)
                         }
                     }
             }
@@ -117,6 +119,7 @@ enum PhoneDebugLaunch {
         case "training": return .training
         case "history": return .trainingHistory
         case "meditation": return .meditation
+        case "stretch": return .stretch
         default: return nil
         }
         #else

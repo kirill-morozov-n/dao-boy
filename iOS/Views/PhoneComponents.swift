@@ -218,6 +218,49 @@ struct Note: View {
     }
 }
 
+/// A long explanation folded under one line: the screen stays light, the text is one tap away.
+struct FoldNote: View {
+    var title = "ПОДРОБНЕЕ"
+    var text: String
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                open.toggle()
+            } label: {
+                HStack(spacing: 6) {
+                    Icon(glyph: .info, size: 15)
+                    Text(title).font(RingsFont.mono(12)).tracking(1)
+                    Text(open ? "▾" : "▸").font(RingsFont.mono(12))
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(Phosphor.phd)
+                .frame(minHeight: 28)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(title)
+            .accessibilityValue(open ? "развёрнуто" : "свёрнуто")
+            if open { Note(text: text) }
+        }
+    }
+}
+
+/// One step of a short instruction: an icon and a line.
+struct StepRow: View {
+    var glyph: Glyph
+    var text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Icon(glyph: glyph, size: 20).foregroundStyle(Phosphor.ph)
+            Text(text).font(RingsFont.mono(14)).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+}
+
 extension DataSource {
     var label: String {
         switch self {

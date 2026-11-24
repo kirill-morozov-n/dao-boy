@@ -3,13 +3,14 @@ import SwiftUI
 
 enum PhoneRoute: Hashable {
     case strain, energy, mind, settings
-    case training, workout, trainingHistory, session(UUID), exercise(String), meditation
+    case training, workout, trainingHistory, session(UUID), exercise(String), meditation, stretch
 }
 
 struct DashboardView: View {
     @ObservedObject var model: AppModel
     @ObservedObject private var training = TrainingModel.shared
     @ObservedObject private var meditation = MeditationTimer.shared
+    @ObservedObject private var stretch = StretchModel.shared
     @Environment(\.ringColors) private var colors
 
     var body: some View {
@@ -46,6 +47,7 @@ struct DashboardView: View {
                         VStack(spacing: 14) {
                             practiceRow(.training, label: "СИЛОВАЯ", value: trainingStatus, color: colors.strain)
                             practiceRow(.meditation, label: "МЕДИТАЦИЯ", value: meditationStatus, color: colors.mind)
+                            practiceRow(.stretch, label: "РАСТЯЖКА", value: stretchStatus, color: colors.energy)
                         }
                     }
 
@@ -117,10 +119,23 @@ struct DashboardView: View {
         return "ТАЙМЕР · \(training.settings.meditationMinutes) МИН"
     }
 
+    private var stretchStatus: String {
+        let total = stretch.exercises.count
+        return stretch.doneToday == total ? "СДЕЛАНА СЕГОДНЯ" : "ВЕЧЕР · \(stretch.doneToday)/\(total)"
+    }
+
+    @ViewBuilder private func rowArt(_ label: String, color: Color) -> some View {
+        if let art = PerkArt.matching(label) {
+            Perk(art, size: 64).glow(color, radius: 4)
+        } else {
+            CaptionIcon(caption: label, size: 22).glow(color)
+        }
+    }
+
     private func practiceRow(_ route: PhoneRoute, label: String, value: String, color: Color) -> some View {
         NavigationLink(value: route) {
             HStack(spacing: 10) {
-                CaptionIcon(caption: label, size: 22).glow(color)
+                rowArt(label, color: color)
                 Text(label)
                 Spacer()
                 Text(value).font(RingsFont.mono(13)).foregroundStyle(Phosphor.phd)
@@ -139,7 +154,7 @@ struct DashboardView: View {
         NavigationLink(value: route) {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 10) {
-                    CaptionIcon(caption: label, size: 22).glow(color)
+                    rowArt(label, color: color)
                     Text(label)
                     Spacer()
                     Text(value).glow(color)

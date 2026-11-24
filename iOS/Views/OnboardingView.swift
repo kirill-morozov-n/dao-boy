@@ -35,6 +35,7 @@ struct OnboardingView: View {
             RingsView(strain: 68, energy: 80, mind: 45)
                 .frame(width: 200, height: 200)
                 .frame(maxWidth: .infinity)
+            Perk(.hello, size: 110).frame(maxWidth: .infinity)
             legend(colors.strain, "НАГРУЗКА", "пульсовые зоны З1–З5 и нагрузка WHOOP")
             legend(colors.energy, "ЦИ", "ВСР, сон, пульс и дыхание по «Су вэнь», практика")
             legend(colors.mind, "ОСОЗНАННОСТЬ", "минуты медитации, дыхания, цигун")
@@ -46,6 +47,7 @@ struct OnboardingView: View {
 
     private var health: some View {
         VStack(alignment: .leading, spacing: 16) {
+            Perk(.health, size: 130).frame(maxWidth: .infinity)
             Text("APPLE HEALTH").font(RingsFont.display(18)).tracking(3)
             Note(text: "Чтобы считать кольца, приложению нужно читать: пульс, вариабельность пульса, пульс покоя, шаги, частоту дыхания, сон, тренировки и сессии осознанности. Записывает оно только ваши практики.")
             Note(text: "Данные Здоровья обрабатываются на iPhone и Apple Watch и никуда не отправляются.")

@@ -19,14 +19,18 @@ struct StrainDetailScreen: View {
 
                     if range == .day {
                         Panel {
-                            ScoreHeader(value: "\(strain.score)", color: colors.strain, lineOne: "/100",
+                            HStack(alignment: .bottom, spacing: 8) {
+                                ScoreHeader(value: "\(strain.score)", color: colors.strain, lineOne: "/100",
                                         lineTwo: strain.whoopStrain.map { "WHOOP \(Display.whoopStrain($0))" } ?? strain.source.label)
+                                Perk(.strain, size: 84).foregroundStyle(colors.strain).glow(colors.strain, radius: 4)
+                            }
                             SegmentBar(percent: Double(strain.score), color: colors.strain)
-                            Note(text: strain.whoopStrain != nil
+                            FoldNote(text: strain.whoopStrain != nil
                                  ? "Нагрузка за день из WHOOP (шкала 0–21 → 0–100)."
                                  : "Время в зонах × веса (1, 2, 4, 6, 8) от личной цели \(Int(strain.goal)) — 125% от средней за неделю.")
                         }
                         Panel(title: "ПУЛЬСОВЫЕ ЗОНЫ · \(strain.zoneSource.label)") {
+                            Perk(.heart, size: 110).foregroundStyle(colors.strain).frame(maxWidth: .infinity)
                             VStack(spacing: 9) {
                                 ForEach(0..<5, id: \.self) { index in
                                     HStack(spacing: 10) {
@@ -37,7 +41,7 @@ struct StrainDetailScreen: View {
                                     .font(RingsFont.mono(15))
                                 }
                             }
-                            Note(text: "Зоны от максимального пульса \(Int(model.userSettings.maxHeartRate)): З1 50–60%, З2 60–70%, З3 70–80%, З4 80–90%, З5 90%+.")
+                            FoldNote(text: "Зоны от максимального пульса \(Int(model.userSettings.maxHeartRate)): З1 50–60%, З2 60–70%, З3 70–80%, З4 80–90%, З5 90%+.")
                         }
                         Panel(title: "ТРЕНИРОВКИ") {
                             if strain.workouts.isEmpty {
@@ -55,6 +59,7 @@ struct StrainDetailScreen: View {
                         }
                         Panel { ConfidenceFooter(confidence: strain.confidence) }
                     } else {
+                        Perk(.week, size: 120).foregroundStyle(colors.strain).frame(maxWidth: .infinity)
                         weekPanel(values: model.week.map { $0.strain.score }, color: colors.strain, unit: "/100")
                     }
                 }
@@ -132,8 +137,11 @@ struct EnergyDetailScreen: View {
 
                     if range == .day {
                         Panel {
-                            ScoreHeader(value: energy.score.map(String.init) ?? "—", color: colors.energy,
+                            HStack(alignment: .bottom, spacing: 8) {
+                                ScoreHeader(value: energy.score.map(String.init) ?? "—", color: colors.energy,
                                         lineOne: "/100", lineTwo: "восстановление · \(energy.source.label)")
+                                Perk(.qi, size: 84).foregroundStyle(colors.energy).glow(colors.energy, radius: 4)
+                            }
                             SegmentBar(percent: Double(energy.score ?? 0), color: colors.energy)
                         }
                         Panel(title: "ПОКАЗАТЕЛИ") {
@@ -146,6 +154,9 @@ struct EnergyDetailScreen: View {
                                           side: energy.restingHeartRateBaseline.map { "б.\(Int($0.rounded()))" } ?? "")
                                 MetricRow(label: "СОН", value: energy.sleepAsleep.map { Display.duration($0) } ?? "—",
                                           side: energy.sleepQuality.map { "\(Int(($0 * 100).rounded()))%" } ?? "")
+                                if energy.sleepAsleep != nil {
+                                    Perk(.sleep, size: 96).foregroundStyle(colors.energy).frame(maxWidth: .infinity)
+                                }
                                 if let sleep = energy.sleep {
                                     MetricRow(label: "  В ПОСТЕЛИ", value: Display.duration(sleep.inBed), side: "")
                                     if let deep = sleep.deep { MetricRow(label: "  ГЛУБОКИЙ", value: Display.duration(deep), side: "") }
@@ -158,6 +169,7 @@ struct EnergyDetailScreen: View {
                         }
                         if let qi = energy.qi {
                             Panel(title: "ПРАВИЛА ТРАКТАТОВ") {
+                                Perk(.scroll, size: 110).foregroundStyle(colors.energy).frame(maxWidth: .infinity)
                                 VStack(alignment: .leading, spacing: 9) {
                                     ForEach(qi.rules, id: \.title) { rule in
                                         VStack(alignment: .leading, spacing: 2) {
@@ -168,7 +180,7 @@ struct EnergyDetailScreen: View {
                                         }
                                     }
                                 }
-                                Note(text: "Пульс:дыхание — ударов на вдох-выдох на рассвете (平旦). 4–5 — норма (平); реже — Ци сохраняется; 6 — 離經, 8 — 奪精. Практика: до +15% за 29 мин (один круг Ци, 二百七十息); дыхание и цигун после полудня не засчитываются (死炁).")
+                                FoldNote(text: "Пульс:дыхание — ударов на вдох-выдох на рассвете (平旦). 4–5 — норма (平); реже — Ци сохраняется; 6 — 離經, 8 — 奪精. Практика: до +15% за 29 мин (один круг Ци, 二百七十息); дыхание и цигун после полудня не засчитываются (死炁).")
                             }
                         }
                         Panel(title: "ВСР · 7 ДНЕЙ") {
@@ -179,9 +191,10 @@ struct EnergyDetailScreen: View {
                         SelfRatingPanel(model: model, color: colors.energy)
                         Panel {
                             ConfidenceFooter(confidence: energy.confidence)
-                            Note(text: "Ци = 100 × база × пульс:дыхание × режим × постель × нагрузка × практика. База — 0.4·ВСР/база + 0.4·сон + 0.2·(пульс покоя ниже базы = плюс); с WHOOP — его Recovery.")
+                            FoldNote(title: "ФОРМУЛА ЦИ", text: "Ци = 100 × база × пульс:дыхание × режим × постель × нагрузка × практика. База — 0.4·ВСР/база + 0.4·сон + 0.2·(пульс покоя ниже базы = плюс); с WHOOP — его Recovery.")
                         }
                     } else {
+                        Perk(.week, size: 120).foregroundStyle(colors.energy).frame(maxWidth: .infinity)
                         WeekPanel(model: model, values: model.week.map { $0.energy.score }, color: colors.energy, unit: "/100")
                     }
                 }
@@ -241,9 +254,12 @@ struct MindDetailScreen: View {
 
                     if range == .day {
                         Panel {
-                            ScoreHeader(value: "\(mind.minutes)", color: colors.mind,
+                            HStack(alignment: .bottom, spacing: 8) {
+                                ScoreHeader(value: "\(mind.minutes)", color: colors.mind,
                                         lineOne: "/\(mind.goalMinutes) мин",
                                         lineTwo: "засчитано \(mind.creditedMinutes ?? mind.minutes) · \(mind.score)%")
+                                Perk(.mind, size: 84).foregroundStyle(colors.mind).glow(colors.mind, radius: 4)
+                            }
                             SegmentBar(percent: Double(mind.score), color: colors.mind)
                         }
                         Panel(title: "СЕГОДНЯ") {
@@ -282,8 +298,9 @@ struct MindDetailScreen: View {
                             addingPractice = true
                         }
                         .environment(\.ringScale, 1.3)
-                        Note(text: "Минуты практики засчитываются с поправкой на пульс и дыхание: дыхание считается ударами сердца (以心數, «Баопу-цзы»; 5 ударов — обычное, 10 — глубокое, до +25%), пульс сравнивается с рассветным (平旦, «Су вэнь» 17; спокойнее — до +10%, возбуждённо — до −15%), ВСР во время сессии — с вашей базой. Источники: WHOOP, «Здоровье», межударные интервалы Apple Watch, метроном на часах. Пересечения считаются один раз.")
+                        FoldNote(title: "КАК ЗАСЧИТЫВАЮТСЯ МИНУТЫ", text: "Минуты практики засчитываются с поправкой на пульс и дыхание: дыхание считается ударами сердца (以心數, «Баопу-цзы»; 5 ударов — обычное, 10 — глубокое, до +25%), пульс сравнивается с рассветным (平旦, «Су вэнь» 17; спокойнее — до +10%, возбуждённо — до −15%), ВСР во время сессии — с вашей базой. Источники: WHOOP, «Здоровье», межударные интервалы Apple Watch, метроном на часах. Пересечения считаются один раз.")
                     } else {
+                        Perk(.week, size: 120).foregroundStyle(colors.mind).frame(maxWidth: .infinity)
                         WeekPanel(model: model, values: model.week.map { $0.mindfulness.score }, color: colors.mind, unit: "%")
                     }
                 }
@@ -318,6 +335,7 @@ struct AddPracticeSheet: View {
         PhoneScreen {
             VStack(alignment: .leading, spacing: 18) {
                 TerminalHeader(title: "НОВАЯ ПРАКТИКА")
+                Perk(.breath, size: 110).foregroundStyle(colors.mind).frame(maxWidth: .infinity)
                 Panel(title: "ТИП") {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
                         ForEach(kinds, id: \.self) { item in
@@ -356,7 +374,7 @@ struct AddPracticeSheet: View {
                             }
                         }
                     }
-                    Note(text: "Дыхание считают ударами сердца (以心數, «Баопу-цзы»): чем медленнее дыхание при спокойном пульсе, тем больше засчитывается.")
+                    FoldNote(text: "Дыхание считают ударами сердца (以心數, «Баопу-цзы»): чем медленнее дыхание при спокойном пульсе, тем больше засчитывается.")
                 }
                 Note(text: kind == .meditation || kind == .breathing
                      ? "Запишется в Здоровье как сессия осознанности."
