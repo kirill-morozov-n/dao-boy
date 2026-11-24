@@ -268,7 +268,7 @@ struct MindDetailScreen: View {
                             }
                         }
                         NavigationLink(value: PhoneRoute.meditation) {
-                            Text("▶ ТАЙМЕР МЕДИТАЦИИ")
+                            Text("\u{25B6}\u{FE0E} ТАЙМЕР МЕДИТАЦИИ")
                                 .font(RingsFont.display(12, scale: 1.3))
                                 .tracking(2.6)
                                 .frame(maxWidth: .infinity)

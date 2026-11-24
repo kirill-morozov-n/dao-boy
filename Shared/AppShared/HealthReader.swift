@@ -173,6 +173,21 @@ final class HealthReader {
         try await store.save(sample)
     }
 
+    /// Mindful sessions written with this sync id (normally one).
+    func mindfulSessions(syncId: UUID) async -> [HKCategorySample] {
+        let predicate = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier,
+                                                    allowedValues: ["rings.mindful.\(syncId.uuidString)"])
+        let descriptor = HKSampleQueryDescriptor(predicates: [.categorySample(type: HKCategoryType(.mindfulSession), predicate: predicate)],
+                                                 sortDescriptors: [SortDescriptor(\.startDate)])
+        return (try? await descriptor.result(for: store)) ?? []
+    }
+
+    func deleteMindfulSession(syncId: UUID) async {
+        let own = await mindfulSessions(syncId: syncId)
+        guard !own.isEmpty else { return }
+        try? await store.delete(own)
+    }
+
     /// Qigong / tai chi / yoga are stored as workouts so other apps see them as movement practice.
     func savePracticeWorkout(start: Date, end: Date, kind: PracticeKind, breathsPerMinute: Double? = nil) async throws {
         try HealthWrite.validateMindful(start: start, end: end, now: Date())

@@ -44,12 +44,16 @@ final class MeditationTimer: ObservableObject {
     }
 
     var isRunning: Bool { run != nil }
+    /// The audio engine that keeps the app alive in the background is running (read by the device tests).
+    var audioRunning: Bool { engine.isRunning }
+    /// Sessions waiting to be written to Apple Health.
+    var pendingCount: Int { loadPending().count }
 
     // MARK: Start / stop
 
     func start(minutes: Int) {
         guard run == nil else { return }
-        let run = MeditationRun(start: Date(), minutes: minutes)
+        let run = TestHooks.shortened(MeditationRun(start: Date(), minutes: minutes))
         self.run = run
         finishedMinutes = nil
         store.saveMeditation(run)
@@ -125,11 +129,11 @@ final class MeditationTimer: ObservableObject {
     // MARK: Apple Health
 
     private func loadPending() -> [Pending] {
-        UserDefaults.standard.data(forKey: Self.pendingKey).flatMap { try? JSONDecoder().decode([Pending].self, from: $0) } ?? []
+        TestHooks.defaults.data(forKey: Self.pendingKey).flatMap { try? JSONDecoder().decode([Pending].self, from: $0) } ?? []
     }
 
     private func savePending(_ items: [Pending]) {
-        UserDefaults.standard.set(try? JSONEncoder().encode(items), forKey: Self.pendingKey)
+        TestHooks.defaults.set(try? JSONEncoder().encode(items), forKey: Self.pendingKey)
     }
 
     private func addPending(_ item: Pending) {
@@ -139,6 +143,7 @@ final class MeditationTimer: ObservableObject {
     /// Writes finished sessions to Apple Health. With the phone locked the Health database may be unavailable,
     /// so a session stays queued until a write succeeds; the sync id makes a repeated write harmless.
     func flushPending() async {
+        guard TestHooks.healthEnabled else { return }
         var failed: [Pending] = []
         var saved = false
         for item in loadPending() {
@@ -261,6 +266,7 @@ final class MeditationTimer: ObservableObject {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationId])
         let delay = run.remaining(now: Date()) + 3
+        guard TestHooks.notificationsEnabled else { return }
         Task {
             guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
             let content = UNMutableNotificationContent()

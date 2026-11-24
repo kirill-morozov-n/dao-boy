@@ -44,6 +44,7 @@ final class WatchModel: ObservableObject {
     }()
 
     private init() {
+        _ = TestHooks.watchReset
         snapshot = SnapshotStore.load() ?? .empty()
         phoneSnapshot = SnapshotStore.defaults.data(forKey: phoneSnapshotKey)
             .flatMap { try? JSONDecoder.rings.decode(DaySnapshot.self, from: $0) }
@@ -64,7 +65,7 @@ final class WatchModel: ObservableObject {
 
     func startMeditation(minutes: Int) {
         guard meditation == nil, sessionStart == nil else { return }
-        let run = MeditationRun(start: Date(), minutes: min(max(minutes, 1), 60))
+        let run = TestHooks.shortened(MeditationRun(start: Date(), minutes: min(max(minutes, 1), 60)))
         meditation = run
         meditationFinishedMinutes = nil
         if let data = try? JSONEncoder.rings.encode(run) { SnapshotStore.defaults.set(data, forKey: meditationKey) }
@@ -125,7 +126,7 @@ final class WatchModel: ObservableObject {
     func start() async {
         WatchSync.shared.requestSnapshot()
         await restoreMeditation()
-        if !(await health.authorizationRequested()) {
+        if !TestHooks.uiTest, !(await health.authorizationRequested()) {
             try? await health.requestAuthorization()
         }
         await refresh()
@@ -287,7 +288,9 @@ final class MindfulRuntime: NSObject, WKExtendedRuntimeSessionDelegate {
                                 didInvalidateWith reason: WKExtendedRuntimeSessionInvalidationReason, error: Error?) {
         guard extendedRuntimeSession === session else { return } // our own stop()
         session = nil
-        onEnd?()
+        // Only running out of time ends what is on screen. A session the system refused to start (or dropped
+        // with an error) just means no background time: the timer itself goes on while the app is open.
+        if reason == .expired { onEnd?() }
     }
 
     func extendedRuntimeSessionDidStart(_ extendedRuntimeSession: WKExtendedRuntimeSession) {}

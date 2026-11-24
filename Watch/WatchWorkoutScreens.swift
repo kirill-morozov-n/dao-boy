@@ -129,18 +129,21 @@ struct WatchMeditationView: View {
             if let run = model.meditation {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     VStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        Text(Display.timer(run.remaining(now: context.date).rounded(.up)))
-                            .font(RingsFont.mono(38, scale: watchScale))
-                            .foregroundStyle(colors.mind)
-                            .glow(colors.mind, radius: 8)
-                        SegmentBar(percent: run.progress(now: context.date) * 100, color: colors.mind)
-                            .padding(.top, 8 * watchScale)
-                        Text("до \(Display.clock(run.plannedEnd))")
-                            .font(RingsFont.mono(11, scale: watchScale))
-                            .foregroundStyle(Phosphor.phd)
-                            .padding(.top, 6 * watchScale)
-                        Spacer(minLength: 6 * watchScale)
+                        TimerRing(percent: run.progress(now: context.date) * 100, color: colors.mind) {
+                            VStack(spacing: 1 * watchScale) {
+                                Text(Display.timer(run.remaining(now: context.date).rounded(.up)))
+                                    .font(RingsFont.mono(24, scale: watchScale))
+                                    .foregroundStyle(colors.mind)
+                                    .glow(colors.mind, radius: 6)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.5)
+                                Text("до \(Display.clock(run.plannedEnd))")
+                                    .font(RingsFont.mono(10, scale: watchScale))
+                                    .foregroundStyle(Phosphor.phd)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(.vertical, 4 * watchScale)
                         PillButton(title: "\u{25A0}\u{FE0E} ЗАВЕРШИТЬ", color: colors.mind, filled: false) {
                             Task { await model.finishMeditation(completed: false) }
                         }
@@ -154,20 +157,23 @@ struct WatchMeditationView: View {
                             .foregroundStyle(colors.mind)
                             .padding(.top, 6 * watchScale)
                     }
-                    Spacer(minLength: 0)
-                    HStack {
+                    HStack(spacing: 2 * watchScale) {
                         stepButton("−") { step(-1) }
-                        VStack(spacing: 0) {
-                            Text("\(minutes)")
-                                .font(RingsFont.mono(38, scale: watchScale))
-                                .foregroundStyle(colors.mind)
-                                .glow(colors.mind, radius: 8)
-                            Text("мин").font(RingsFont.mono(11, scale: watchScale)).foregroundStyle(Phosphor.phd)
+                        TimerRing(percent: 0, color: colors.mind) {
+                            VStack(spacing: 0) {
+                                Text("\(minutes)")
+                                    .font(RingsFont.mono(30, scale: watchScale))
+                                    .foregroundStyle(colors.mind)
+                                    .glow(colors.mind, radius: 8)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.5)
+                                Text("мин").font(RingsFont.mono(10, scale: watchScale)).foregroundStyle(Phosphor.phd)
+                            }
                         }
-                        .frame(maxWidth: .infinity)
                         stepButton("+") { step(1) }
                     }
-                    Spacer(minLength: 6 * watchScale)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.vertical, 4 * watchScale)
                     PillButton(title: "\u{25B6}\u{FE0E} НАЧАТЬ", color: colors.mind, filled: true) {
                         model.startMeditation(minutes: minutes)
                     }
@@ -190,7 +196,7 @@ struct WatchMeditationView: View {
             Text(title)
                 .font(RingsFont.mono(22, scale: watchScale))
                 .foregroundStyle(colors.mind)
-                .frame(width: 40 * watchScale, height: 40 * watchScale)
+                .frame(width: 30 * watchScale, height: 30 * watchScale)
                 .overlay(Circle().strokeBorder(Phosphor.phd, lineWidth: 1))
                 .contentShape(Circle())
         }

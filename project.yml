@@ -188,6 +188,29 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kmorozov.rings.watchkitapp.complications
 
+  TrackerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Tracker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kmorozov.rings.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Tracker
+  TrackerWatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources: [WatchUITests]
+    dependencies:
+      - target: TrackerWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kmorozov.rings.watchuitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TrackerWatch
+
 schemes:
   Tracker:
     build:
@@ -198,6 +221,9 @@ schemes:
         TrackerWatchWidgets: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets: [TrackerUITests]
   TrackerWatch:
     build:
       targets:
@@ -205,3 +231,6 @@ schemes:
         TrackerWatchWidgets: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets: [TrackerWatchUITests]

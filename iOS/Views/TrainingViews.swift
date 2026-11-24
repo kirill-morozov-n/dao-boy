@@ -43,7 +43,7 @@ struct TrainingHomeScreen: View {
                             }
                         }
 
-                        PillButton(title: "▶ НАЧАТЬ ТРЕНИРОВКУ", color: colors.strain, filled: true) {
+                        PillButton(title: "\u{25B6}\u{FE0E} НАЧАТЬ ТРЕНИРОВКУ", color: colors.strain, filled: true) {
                             model.start(day: day, location: location, intro: intro)
                             showWorkout = model.active != nil
                         }
@@ -105,11 +105,11 @@ struct TrainingHomeScreen: View {
             MetricRow(label: "НАЧАЛО", value: "\(Display.weekday(active.startedAt)) \(Display.clock(active.startedAt))")
             if model.activeIsStale {
                 Note(text: "Последний подход отмечен в \(Display.clock(active.lastActivityAt)). Завершите её — в журнал и Здоровье она попадёт по времени последнего подхода.")
-                PillButton(title: "■ ЗАВЕРШИТЬ", color: colors.strain, filled: true) { model.finish() }
+                PillButton(title: "\u{25A0}\u{FE0E} ЗАВЕРШИТЬ", color: colors.strain, filled: true) { model.finish() }
                     .environment(\.ringScale, 1.3)
                 BoxButton(title: "ПРОДОЛЖИТЬ", color: colors.strain) { showWorkout = true }
             } else {
-                PillButton(title: "▶ ПРОДОЛЖИТЬ", color: colors.strain, filled: true) { showWorkout = true }
+                PillButton(title: "\u{25B6}\u{FE0E} ПРОДОЛЖИТЬ", color: colors.strain, filled: true) { showWorkout = true }
                     .environment(\.ringScale, 1.3)
             }
             BoxButton(title: "УДАЛИТЬ", color: Phosphor.phd) { confirmDiscard = true }
@@ -217,7 +217,7 @@ struct WorkoutScreen: View {
                         ForEach(Array(session.exercises.enumerated()), id: \.offset) { position, item in
                             Button { model.showExercise(position) } label: {
                                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                    Text(item.isComplete ? "✓" : position == index ? "▶" : "·")
+                                    Text(item.isComplete ? "✓" : position == index ? "\u{25B6}\u{FE0E}" : "·")
                                         .frame(width: 16)
                                         .foregroundStyle(item.isComplete ? colors.strain : Phosphor.phd)
                                     Text(item.name)
@@ -236,7 +236,7 @@ struct WorkoutScreen: View {
                 }
 
                 if session.doneSetCount == session.setCount {
-                    PillButton(title: "■ ЗАВЕРШИТЬ ТРЕНИРОВКУ", color: colors.strain, filled: true) { model.finish() }
+                    PillButton(title: "\u{25A0}\u{FE0E} ЗАВЕРШИТЬ ТРЕНИРОВКУ", color: colors.strain, filled: true) { model.finish() }
                         .environment(\.ringScale, 1.3)
                 }
             }

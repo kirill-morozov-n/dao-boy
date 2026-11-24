@@ -26,6 +26,22 @@ iPhone ставится по USB-кабелю через `ideviceinstaller` (`br
 6. Для проверки дизайна: Настройки → Отладка → «Демо-данные прототипа» (только Debug-сборка) — iPhone и часы покажут ровно значения прототипа.
 7. Скриншоты/симулятор (Debug): аргументы запуска `-RingsDemo` и `-RingsRoute strain|energy|mind|breath` (часы) / `strain|energy|mind|settings` (iPhone).
 
+## Тесты
+
+```bash
+scripts/e2e.sh            # Mac: логика (RingsCore), UI часов и UI iPhone в симуляторах
+scripts/e2e-device.sh     # подключённый iPhone: настоящие Здоровье, звук, фон
+```
+
+- **Логика** — `Packages/RingsCore` (`swift test`): программа, прогресс, склейка дублей, проверки записи в Здоровье.
+- **UI в симуляторах** — `UITests/`, `WatchUITests/` (XCUITest). Приложение запускается с `-RingsUITest`: отдельный журнал
+  и настройки, без Здоровья, WHOOP, часов и системных запросов (`Shared/AppShared/TestHooks.swift`).
+- **На iPhone** — Xcode 15.2 не подключается к iOS 27, поэтому сценарии встроены в Debug-сборку
+  (`iOS/E2E/E2ERunner.swift`). Скрипт кладёт конфигурацию в `Documents/e2e/run.json` по USB и забирает отчёт и
+  скриншоты в `build/e2e-device`. Приложение нужно открыть на телефоне дважды; во второй раз — сразу заблокировать
+  экран (проверка гонга в фоне). Тесты работают с копией журнала, а свои записи в Здоровье удаляют.
+- Автотестами не покрыть: импорт записей приложением WHOOP, слышимость гонга, настоящий пульс с Apple Watch.
+
 ## Сервер
 - Прод: https://rings-tracker.vercel.app (`/api/health`, `/privacy`).
 - Переменные Vercel: `DATABASE_URL`, `TOKEN_ENC_KEY`, `APP_CALLBACK_URL`, `WHOOP_REDIRECT_URI`, `WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET` — заданы. Приложение WHOOP — «dao-tracker» в https://developer-dashboard.whoop.com (Sandbox, до 10 пользователей; redirect `https://rings-tracker.vercel.app/api/v1/whoop/callback`, privacy `https://rings-tracker.vercel.app/privacy`).

@@ -3,7 +3,7 @@ import SwiftUI
 
 enum PhoneRoute: Hashable {
     case strain, energy, mind, settings
-    case training, trainingHistory, session(UUID), exercise(String), meditation
+    case training, workout, trainingHistory, session(UUID), exercise(String), meditation
 }
 
 struct DashboardView: View {

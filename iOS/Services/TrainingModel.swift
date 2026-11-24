@@ -22,7 +22,7 @@ final class TrainingModel: ObservableObject {
     @Published var settings: TrainingSettings {
         didSet {
             guard settings != oldValue, let data = try? JSONEncoder().encode(settings) else { return }
-            UserDefaults.standard.set(data, forKey: Self.settingsKey)
+            TestHooks.defaults.set(data, forKey: Self.settingsKey)
         }
     }
     /// Shown once after a session is finished.
@@ -30,7 +30,7 @@ final class TrainingModel: ObservableObject {
     @Published var message: String?
 
     let programme = Programme.seed
-    let store = TrainingFileStore(directory: TrainingFileStore.defaultDirectory())
+    let store = TrainingFileStore(directory: TestHooks.trainingDirectory ?? TrainingFileStore.defaultDirectory())
     private let health = HealthReader.shared
 
     private static let settingsKey = "trainingSettings"
@@ -41,8 +41,10 @@ final class TrainingModel: ObservableObject {
     static let staleAfter: TimeInterval = 6 * 3600
 
     private init() {
-        settings = UserDefaults.standard.data(forKey: Self.settingsKey)
+        var initial = TestHooks.defaults.data(forKey: Self.settingsKey)
             .flatMap { try? JSONDecoder().decode(TrainingSettings.self, from: $0) } ?? TrainingSettings()
+        if let rest = TestHooks.restSeconds { initial.restSeconds = rest }
+        settings = initial
         sessions = store.loadSessions()
         active = store.loadActive()
         if let active { exerciseIndex = active.nextOpenExercise(from: 0) ?? 0 }
@@ -96,7 +98,9 @@ final class TrainingModel: ObservableObject {
         store.saveActive(session)
         pushState()
         startWatch()
-        Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+        if TestHooks.notificationsEnabled {
+            Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+        }
     }
 
     private func mutate(_ change: (inout TrainingSession) -> Void) {
@@ -207,7 +211,7 @@ final class TrainingModel: ObservableObject {
     private func scheduleRestNotification() {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.restNotificationId])
-        guard let end = restEndsAt, end.timeIntervalSinceNow > 1 else { return }
+        guard TestHooks.notificationsEnabled, let end = restEndsAt, end.timeIntervalSinceNow > 1 else { return }
         let content = UNMutableNotificationContent()
         content.title = "Отдых окончен"
         if let session = active, session.exercises.indices.contains(exerciseIndex) {
@@ -236,7 +240,9 @@ final class TrainingModel: ObservableObject {
         store.saveActive(nil)
         upsert(session)
         justFinished = session
-        PhoneSync.shared.sendWorkout(.make(session: session, exerciseIndex: exerciseIndex, restEndsAt: nil, restTotal: nil, phase: .finished))
+        if TestHooks.watchEnabled {
+            PhoneSync.shared.sendWorkout(.make(session: session, exerciseIndex: exerciseIndex, restEndsAt: nil, restTotal: nil, phase: .finished))
+        }
         if !recordedByWatch {
             Task { await writeToHealth(session.id) }
         }
@@ -247,7 +253,9 @@ final class TrainingModel: ObservableObject {
         clearRest()
         active = nil
         store.saveActive(nil)
-        PhoneSync.shared.sendWorkout(.make(session: session, exerciseIndex: exerciseIndex, restEndsAt: nil, restTotal: nil, phase: .discarded))
+        if TestHooks.watchEnabled {
+            PhoneSync.shared.sendWorkout(.make(session: session, exerciseIndex: exerciseIndex, restEndsAt: nil, restTotal: nil, phase: .discarded))
+        }
     }
 
     private func upsert(_ session: TrainingSession) {
@@ -268,6 +276,7 @@ final class TrainingModel: ObservableObject {
     func deleteSession(_ id: UUID) {
         sessions.removeAll { $0.id == id }
         store.delete(id)
+        guard TestHooks.healthEnabled else { return }
         Task {
             await health.deleteOwnStrengthWorkout(sessionId: id)
             await AppModel.shared.refresh()
@@ -285,6 +294,7 @@ final class TrainingModel: ObservableObject {
 
     /// The iPhone's own record — only when the watch did not record the session.
     func writeToHealth(_ id: UUID) async {
+        guard TestHooks.healthEnabled else { return }
         guard var session = session(id), let end = session.endedAt else { return }
         if let recorded = await health.watchRecording(sessionId: id) {
             apply(recorded, to: &session)
@@ -315,6 +325,7 @@ final class TrainingModel: ObservableObject {
     /// Run when the app comes to the front: settles sessions whose Apple Health record is still open,
     /// so that every session ends up with exactly one workout.
     func reconcile() async {
+        guard TestHooks.healthEnabled else { return }
         for session in sessions where session.endedAt != nil {
             switch session.health {
             case .awaitingWatch:
@@ -349,14 +360,14 @@ final class TrainingModel: ObservableObject {
     }
 
     private func pushState() {
-        guard let session = active else { return }
+        guard TestHooks.watchEnabled, let session = active else { return }
         PhoneSync.shared.sendWorkout(.make(session: session, exerciseIndex: exerciseIndex, restEndsAt: restEndsAt,
                                            restTotal: restTotal, restSeconds: settings.restSeconds))
     }
 
     /// Wakes the watch app into a workout session so it records pulse and energy.
     private func startWatch() {
-        guard HKHealthStore.isHealthDataAvailable(), PhoneSync.shared.watchAppInstalled else { return }
+        guard TestHooks.watchEnabled, HKHealthStore.isHealthDataAvailable(), PhoneSync.shared.watchAppInstalled else { return }
         health.store.startWatchApp(with: HealthReader.strengthConfiguration()) { _, _ in }
     }
 

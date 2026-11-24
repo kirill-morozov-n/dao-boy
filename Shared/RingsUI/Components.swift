@@ -60,6 +60,40 @@ struct RingsView: View {
     }
 }
 
+/// One large ring in the style of the three rings, with content in the middle — the meditation timer.
+struct TimerRing<Center: View>: View {
+    /// 0…100
+    var percent: Double
+    var color: Color
+    @ViewBuilder var center: Center
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = min(geo.size.width, geo.size.height)
+            let line = side * 0.085
+            let diameter = side - line * 1.1
+            let circumference = .pi * diameter
+            ZStack {
+                ZStack {
+                    Circle().stroke(color.opacity(0.18), lineWidth: line)
+                    Circle()
+                        .trim(from: 0, to: min(max(percent, 0), 100) / 100)
+                        .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .butt))
+                    Circle()
+                        .stroke(Phosphor.tick, style: StrokeStyle(lineWidth: line * 1.1,
+                                                                  dash: [0.45 / 100 * circumference, 2.05 / 100 * circumference]))
+                }
+                .frame(width: diameter, height: diameter)
+                .rotationEffect(.degrees(-90))
+                .shadow(color: color.opacity(0.45), radius: side * 0.02)
+                center.frame(width: diameter - line * 2.2, height: diameter - line * 2.2)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
+}
+
 /// A single ring with tick separators, used by the circular complication (screen 05, top-left).
 struct SingleRing: View {
     var percent: Double

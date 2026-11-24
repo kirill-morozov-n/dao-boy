@@ -37,6 +37,11 @@ final class WorkoutRecorder: NSObject, ObservableObject {
 
     private override init() {
         super.init()
+        _ = TestHooks.watchReset
+        if let fixture = TestHooks.workoutFixture {
+            state = fixture
+            return
+        }
         state = SnapshotStore.defaults.data(forKey: Self.stateKey)
             .flatMap { try? JSONDecoder.rings.decode(LiveWorkoutState.self, from: $0) }
         recordingId = SnapshotStore.defaults.string(forKey: Self.recordingIdKey).flatMap(UUID.init(uuidString:))

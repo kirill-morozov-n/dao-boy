@@ -13,7 +13,12 @@ struct TrackerApp: App {
             RootView(model: model)
                 .appearance(model.settings.appearance)
                 .preferredColorScheme(.dark)
-                .task { await model.launch() }
+                .task {
+                    await model.launch()
+                    #if DEBUG
+                    if TestHooks.e2e != nil { E2ERunner.shared.start() }
+                    #endif
+                }
                 .alert("Ошибка", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { clearErrors() } })) {
                     Button("OK", role: .cancel) {}
                 } message: {
@@ -47,13 +52,33 @@ extension TrackerApp {
     }
 }
 
+/// The navigation path of the app, shared so that deep links and the in-app tests can drive it.
+@MainActor
+final class Navigator: ObservableObject {
+    static let shared = Navigator()
+    @Published var path: [PhoneRoute] = PhoneDebugLaunch.route.map { [$0] } ?? []
+
+    /// `trackerrings://training`, `…/meditation`, `…/today`. Returns false for links that are not ours to route.
+    @discardableResult
+    func open(_ url: URL) -> Bool {
+        guard url.scheme == AppConstants.urlScheme else { return false }
+        switch url.host {
+        case "training", "workout": path = [.training]
+        case "meditation": path = [.meditation]
+        case "today": path = []
+        default: return false // `whoop` belongs to the sign-in sheet
+        }
+        return true
+    }
+}
+
 struct RootView: View {
     @ObservedObject var model: AppModel
-    @State private var path: [PhoneRoute] = PhoneDebugLaunch.route.map { [$0] } ?? []
+    @ObservedObject private var navigator = Navigator.shared
 
     var body: some View {
         if model.settings.onboardingDone {
-            NavigationStack(path: $path) {
+            NavigationStack(path: $navigator.path) {
                 DashboardView(model: model)
                     .navigationDestination(for: PhoneRoute.self) { route in
                         switch route {
@@ -62,6 +87,7 @@ struct RootView: View {
                         case .mind: MindDetailScreen(model: model)
                         case .settings: SettingsView(model: model)
                         case .training: TrainingHomeScreen(model: TrainingModel.shared)
+                        case .workout: WorkoutScreen(model: TrainingModel.shared)
                         case .trainingHistory: TrainingHistoryScreen(model: TrainingModel.shared)
                         case .session(let id): SessionDetailScreen(model: TrainingModel.shared, id: id)
                         case .exercise(let id): ExerciseProgressScreen(model: TrainingModel.shared, exerciseId: id)
@@ -70,15 +96,7 @@ struct RootView: View {
                     }
             }
             // Widgets and complications open `trackerrings://today`; `…/training` and `…/meditation` go straight there.
-            .onOpenURL { url in
-                guard url.scheme == "trackerrings" else { return }
-                switch url.host {
-                case "training", "workout": path = [.training]
-                case "meditation": path = [.meditation]
-                case "today": path = []
-                default: break // `whoop` belongs to the sign-in sheet
-                }
-            }
+            .onOpenURL { navigator.open($0) }
         } else {
             OnboardingView(model: model)
         }

@@ -35,6 +35,21 @@ struct MeditationScreen: View {
                     Note(text: "Сессия попадёт в кольцо осознанности и, если в WHOOP включён Apple Health, — в WHOOP.")
                 }
             }
+            TimerRing(percent: 0, color: colors.mind) {
+                VStack(spacing: 2) {
+                    Text("\(minutes)")
+                        .font(RingsFont.mono(64))
+                        .foregroundStyle(colors.mind)
+                        .glow(colors.mind, radius: 12)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Text("МИН").font(RingsFont.mono(15)).tracking(2).foregroundStyle(Phosphor.phd)
+                }
+            }
+            .frame(maxWidth: 260)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Длительность \(minutes) минут")
             Panel(title: "ДЛИТЕЛЬНОСТЬ") {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8)], spacing: 8) {
                     ForEach(MeditationRun.presets, id: \.self) { value in
@@ -46,7 +61,7 @@ struct MeditationScreen: View {
                     Text("Своя: \(minutes) мин").font(RingsFont.mono(15))
                 }
             }
-            PillButton(title: "▶ НАЧАТЬ · \(minutes) МИН", color: colors.mind, filled: true) {
+            PillButton(title: "\u{25B6}\u{FE0E} НАЧАТЬ · \(minutes) МИН", color: colors.mind, filled: true) {
                 timer.start(minutes: minutes)
             }
             .environment(\.ringScale, 1.3)
@@ -58,18 +73,26 @@ struct MeditationScreen: View {
     private func running(_ run: MeditationRun) -> some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             VStack(alignment: .leading, spacing: 16) {
-                Panel {
-                    Text(Display.timer(run.remaining(now: context.date).rounded(.up)))
-                        .font(RingsFont.mono(72))
-                        .foregroundStyle(colors.mind)
-                        .glow(colors.mind, radius: 14)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 24)
-                        .accessibilityLabel("Осталось \(Int((run.remaining(now: context.date) / 60).rounded(.up))) минут")
-                    SegmentBar(percent: run.progress(now: context.date) * 100, color: colors.mind)
-                    MetricRow(label: "ОКОНЧАНИЕ", value: Display.clock(run.plannedEnd))
+                TimerRing(percent: run.progress(now: context.date) * 100, color: colors.mind) {
+                    VStack(spacing: 4) {
+                        Text(Display.timer(run.remaining(now: context.date).rounded(.up)))
+                            .font(RingsFont.mono(60))
+                            .foregroundStyle(colors.mind)
+                            .glow(colors.mind, radius: 14)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                        Text("ДО \(Display.clock(run.plannedEnd))")
+                            .font(RingsFont.mono(15))
+                            .tracking(2)
+                            .foregroundStyle(Phosphor.phd)
+                    }
                 }
-                PillButton(title: "■ ЗАВЕРШИТЬ", color: colors.mind, filled: false) { timer.stop() }
+                .frame(maxWidth: 300)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Осталось \(Int((run.remaining(now: context.date) / 60).rounded(.up))) минут")
+                PillButton(title: "\u{25A0}\u{FE0E} ЗАВЕРШИТЬ", color: colors.mind, filled: false) { timer.stop() }
                     .environment(\.ringScale, 1.3)
                 Note(text: "Можно заблокировать экран. При досрочном завершении запишется прошедшее время (от 1 минуты), без гонга.")
                     .padding(.horizontal, 4)

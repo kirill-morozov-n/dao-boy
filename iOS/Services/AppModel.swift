@@ -72,6 +72,16 @@ final class AppModel: ObservableObject {
             initial.onboardingDone = true
             initial.demoMode = true
         }
+        if TestHooks.uiTest {
+            if TestHooks.contains("-RingsLegacySettings") {
+                // Settings saved by a version that knew fewer keys: they must still load.
+                initial = (try? JSONDecoder().decode(AppSettings.self, from: Data(#"{"onboardingDone":true,"sleepNeedHours":7.5}"#.utf8)))
+                    ?? AppSettings()
+            } else {
+                initial.onboardingDone = true
+            }
+            initial.demoMode = !TestHooks.healthEnabled
+        }
         #endif
         settings = initial
         snapshot = SnapshotStore.load() ?? .empty()
@@ -100,9 +110,9 @@ final class AppModel: ObservableObject {
         MeditationTimer.shared.restore()
         if settings.onboardingDone {
             // New read types (e.g. heartbeat series for breathing during practice) need a one-time prompt.
-            if !(await health.authorizationRequested()) { await requestHealthAccess() }
+            if TestHooks.healthEnabled, !(await health.authorizationRequested()) { await requestHealthAccess() }
             startObservers()
-            await whoop.refreshStatus()
+            if !TestHooks.uiTest { await whoop.refreshStatus() }
             await refresh()
             await TrainingModel.shared.reconcile()
         }
