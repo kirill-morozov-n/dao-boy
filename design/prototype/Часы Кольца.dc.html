@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Mono&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0e0f0b;}
+a{color:oklch(0.88 0.2 150);}
+a:hover{color:oklch(0.95 0.12 150);}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="--ph: oklch(0.9 0.2 150); --phd: oklch(0.64 0.14 150); --phbg: oklch(0.17 0.04 150); --dim: oklch(0.27 0.05 150); --c1: oklch(0.76 0.19 42); --c2: oklch(0.9 0.2 150); --c3: oklch(0.86 0.11 210); min-height:100vh; padding:48px; box-sizing:border-box; background:radial-gradient(ellipse at 50% 20%, #23251c 0%, #0e0f0b 70%); font-family:'PT Mono', monospace; display:flex; flex-direction:column; gap:36px;">
+
+<div style="display:flex; align-items:center; gap:14px; max-width:1500px;">
+  <div style="width:60px; height:8px; background:repeating-linear-gradient(0deg, #22241a 0 2px, oklch(0.58 0.03 100) 2px 4px);"></div>
+  <div style="font-family:'Russo One', sans-serif; font-size:20px; letter-spacing:4px; color:oklch(0.9 0.04 95); text-shadow:0 1px 0 #000;">НАГРУЗКА · ЦИ · ОСОЗНАННОСТЬ</div>
+  <div style="flex:1; height:8px; background:repeating-linear-gradient(0deg, #22241a 0 2px, oklch(0.58 0.03 100) 2px 4px);"></div>
+  <div style="font-size:13px; color:oklch(0.7 0.03 95);">Apple Watch · 45 мм</div>
+</div>
+
+<div style="display:flex; flex-wrap:wrap; gap:56px 64px; align-items:flex-start;">
+
+<!-- 01 RINGS -->
+<div data-screen-label="01 Кольца" style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+ <div style="position:relative; width:252px; height:420px;">
+  <div style="position:absolute; left:51px; top:0; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:8px 8px 0 0; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:51px; top:348px; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:0 0 8px 8px; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:0; top:60px; width:252px; height:300px; border-radius:58px; background:linear-gradient(180deg, oklch(0.46 0.025 105), oklch(0.31 0.02 105)); border:2px solid #15160f; box-sizing:border-box; box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.4), 0 12px 28px rgba(0,0,0,.65);">
+   <div style="position:absolute; right:-13px; top:80px; width:12px; height:44px; background:repeating-linear-gradient(0deg, #2b2c21 0 2px, #a3a28d 2px 4px); border:1px solid #111; border-radius:0 4px 4px 0;"></div>
+   <div style="position:absolute; right:-9px; top:142px; width:8px; height:42px; background:linear-gradient(90deg, #6b6b58, #c9c8b4); border:1px solid #111; border-radius:0 3px 3px 0;"></div>
+   <div style="position:absolute; inset:0; border-radius:56px; pointer-events:none; mix-blend-mode:soft-light; opacity:.5; background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/><feColorMatrix type=%22saturate%22 values=%220%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>');"></div>
+   <div style="position:absolute; top:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; top:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; inset:14px; padding:4px; background:#15160f; border-radius:46px; box-shadow:inset 0 2px 6px #000, 0 1px 0 rgba(255,255,255,.15);">
+    <div style="position:relative; width:100%; height:100%; border-radius:42px; overflow:hidden; background:radial-gradient(ellipse at 50% 40%, var(--phbg) 0%, #050705 100%); box-shadow:inset 0 0 28px rgba(0,0,0,.95); padding:16px 18px; box-sizing:border-box; display:flex; flex-direction:column; color:var(--ph);">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+        <div style="color:var(--phd); letter-spacing:1px;">КОЛЬЦА</div>
+        <div style="text-shadow:0 0 5px var(--ph);">{{ clock }}</div>
+      </div>
+      <div style="width:124px; height:124px; margin:8px auto 0;">
+        <svg viewBox="0 0 120 120" style="width:100%; height:100%; transform:rotate(-90deg); filter:drop-shadow(0 0 3px rgba(160,255,190,.35));">
+          <circle cx="60" cy="60" r="53" fill="none" stroke="var(--c1)" stroke-opacity=".18" stroke-width="11" pathLength="100"></circle>
+          <circle cx="60" cy="60" r="53" fill="none" stroke="var(--c1)" stroke-width="11" pathLength="100" stroke-dasharray="{{ dashStrain }}"></circle>
+          <circle cx="60" cy="60" r="40" fill="none" stroke="var(--c2)" stroke-opacity=".18" stroke-width="11" pathLength="100"></circle>
+          <circle cx="60" cy="60" r="40" fill="none" stroke="var(--c2)" stroke-width="11" pathLength="100" stroke-dasharray="{{ dashEnergy }}"></circle>
+          <circle cx="60" cy="60" r="27" fill="none" stroke="var(--c3)" stroke-opacity=".18" stroke-width="11" pathLength="100"></circle>
+          <circle cx="60" cy="60" r="27" fill="none" stroke="var(--c3)" stroke-width="11" pathLength="100" stroke-dasharray="{{ dashMind }}"></circle>
+          <circle cx="60" cy="60" r="53" fill="none" stroke="#071008" stroke-width="12" pathLength="100" stroke-dasharray="0.45 2.05"></circle>
+          <circle cx="60" cy="60" r="40" fill="none" stroke="#071008" stroke-width="12" pathLength="100" stroke-dasharray="0.6 1.9"></circle>
+          <circle cx="60" cy="60" r="27" fill="none" stroke="#071008" stroke-width="12" pathLength="100" stroke-dasharray="0.9 1.6"></circle>
+        </svg>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:4px; margin-top:10px; font-size:12px;">
+        <div style="display:flex; align-items:center; gap:7px; color:var(--c1);">
+          <div style="width:8px; height:8px; background:var(--c1); box-shadow:0 0 5px var(--c1);"></div>
+          <div style="flex:1;">НАГРУЗКА</div>
+          <div style="text-shadow:0 0 5px var(--c1);">{{ strain }}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; color:var(--c2);">
+          <div style="width:8px; height:8px; background:var(--c2); box-shadow:0 0 5px var(--c2);"></div>
+          <div style="flex:1;">ЦИ</div>
+          <div style="text-shadow:0 0 5px var(--c2);">{{ energy }}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; color:var(--c3);">
+          <div style="width:8px; height:8px; background:var(--c3); box-shadow:0 0 5px var(--c3);"></div>
+          <div style="flex:1;">ОСОЗНАННОСТЬ</div>
+          <div style="text-shadow:0 0 5px var(--c3);">{{ mindPct }}</div>
+        </div>
+      </div>
+      <div style="position:absolute; inset:0; pointer-events:none; background:linear-gradient(160deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.01) 32%, transparent 33%);"></div>
+      <sc-if value="{{ scanlines }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px);"></div>
+      </sc-if>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div style="font-family:'Russo One', sans-serif; font-size:12px; letter-spacing:2px; color:oklch(0.82 0.03 95);">01 · КОЛЬЦА</div>
+</div>
+
+<!-- 02 STRAIN -->
+<div data-screen-label="02 Нагрузка" style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+ <div style="position:relative; width:252px; height:420px;">
+  <div style="position:absolute; left:51px; top:0; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:8px 8px 0 0; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:51px; top:348px; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:0 0 8px 8px; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:0; top:60px; width:252px; height:300px; border-radius:58px; background:linear-gradient(180deg, oklch(0.46 0.025 105), oklch(0.31 0.02 105)); border:2px solid #15160f; box-sizing:border-box; box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.4), 0 12px 28px rgba(0,0,0,.65);">
+   <div style="position:absolute; right:-13px; top:80px; width:12px; height:44px; background:repeating-linear-gradient(0deg, #2b2c21 0 2px, #a3a28d 2px 4px); border:1px solid #111; border-radius:0 4px 4px 0;"></div>
+   <div style="position:absolute; right:-9px; top:142px; width:8px; height:42px; background:linear-gradient(90deg, #6b6b58, #c9c8b4); border:1px solid #111; border-radius:0 3px 3px 0;"></div>
+   <div style="position:absolute; inset:0; border-radius:56px; pointer-events:none; mix-blend-mode:soft-light; opacity:.5; background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/><feColorMatrix type=%22saturate%22 values=%220%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>');"></div>
+   <div style="position:absolute; top:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; top:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; inset:14px; padding:4px; background:#15160f; border-radius:46px; box-shadow:inset 0 2px 6px #000, 0 1px 0 rgba(255,255,255,.15);">
+    <div style="position:relative; width:100%; height:100%; border-radius:42px; overflow:hidden; background:radial-gradient(ellipse at 50% 40%, var(--phbg) 0%, #050705 100%); box-shadow:inset 0 0 28px rgba(0,0,0,.95); padding:16px 18px; box-sizing:border-box; display:flex; flex-direction:column; color:var(--ph);">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+        <div style="color:var(--c1); letter-spacing:1px;">‹ НАГРУЗКА</div>
+        <div style="text-shadow:0 0 5px var(--ph);">{{ clock }}</div>
+      </div>
+      <div style="display:flex; align-items:flex-end; gap:8px; margin-top:8px;">
+        <div style="font-size:44px; line-height:.9; color:var(--c1); text-shadow:0 0 10px var(--c1);">{{ strain }}</div>
+        <div style="display:flex; flex-direction:column; gap:1px; font-size:10px; color:var(--phd); padding-bottom:2px;">
+          <div>/100</div>
+          <div>WHOOP 13,6</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:2px; margin-top:8px; height:7px;">
+        <sc-for list="{{ strainCells }}" as="c" hint-placeholder-count="20">
+          <div style="flex:1; background:{{ c.bg }}; box-shadow:{{ c.glow }};"></div>
+        </sc-for>
+      </div>
+      <div style="font-size:10px; color:var(--phd); letter-spacing:1px; margin-top:10px;">ПУЛЬСОВЫЕ ЗОНЫ</div>
+      <div style="display:flex; flex-direction:column; gap:4px; margin-top:5px;">
+        <sc-for list="{{ zones }}" as="z" hint-placeholder-count="5">
+          <div style="display:flex; align-items:center; gap:6px; font-size:11px;">
+            <div style="width:18px; color:var(--phd);">{{ z.z }}</div>
+            <div style="flex:1; height:8px; background:var(--dim);">
+              <div style="height:100%; width:{{ z.w }}; background:repeating-linear-gradient(90deg, var(--c1) 0 3px, transparent 3px 4px); box-shadow:0 0 5px var(--c1);"></div>
+            </div>
+            <div style="width:30px; text-align:right;">{{ z.m }}м</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; margin-top:auto; font-size:10px; color:var(--phd);">
+        <div style="flex:1; letter-spacing:1px;">ДОСТОВЕРНОСТЬ</div>
+        <div style="display:flex; gap:2px;">
+          <div style="width:6px; height:8px; background:var(--ph);"></div><div style="width:6px; height:8px; background:var(--ph);"></div><div style="width:6px; height:8px; background:var(--ph);"></div><div style="width:6px; height:8px; background:var(--ph);"></div><div style="width:6px; height:8px; background:var(--dim);"></div>
+        </div>
+      </div>
+      <div style="position:absolute; inset:0; pointer-events:none; background:linear-gradient(160deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.01) 32%, transparent 33%);"></div>
+      <sc-if value="{{ scanlines }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px);"></div>
+      </sc-if>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div style="font-family:'Russo One', sans-serif; font-size:12px; letter-spacing:2px; color:oklch(0.82 0.03 95);">02 · НАГРУЗКА</div>
+</div>
+
+<!-- 03 ENERGY -->
+<div data-screen-label="03 Ци" style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+ <div style="position:relative; width:252px; height:420px;">
+  <div style="position:absolute; left:51px; top:0; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:8px 8px 0 0; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:51px; top:348px; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:0 0 8px 8px; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:0; top:60px; width:252px; height:300px; border-radius:58px; background:linear-gradient(180deg, oklch(0.46 0.025 105), oklch(0.31 0.02 105)); border:2px solid #15160f; box-sizing:border-box; box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.4), 0 12px 28px rgba(0,0,0,.65);">
+   <div style="position:absolute; right:-13px; top:80px; width:12px; height:44px; background:repeating-linear-gradient(0deg, #2b2c21 0 2px, #a3a28d 2px 4px); border:1px solid #111; border-radius:0 4px 4px 0;"></div>
+   <div style="position:absolute; right:-9px; top:142px; width:8px; height:42px; background:linear-gradient(90deg, #6b6b58, #c9c8b4); border:1px solid #111; border-radius:0 3px 3px 0;"></div>
+   <div style="position:absolute; inset:0; border-radius:56px; pointer-events:none; mix-blend-mode:soft-light; opacity:.5; background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/><feColorMatrix type=%22saturate%22 values=%220%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>');"></div>
+   <div style="position:absolute; top:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; top:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; inset:14px; padding:4px; background:#15160f; border-radius:46px; box-shadow:inset 0 2px 6px #000, 0 1px 0 rgba(255,255,255,.15);">
+    <div style="position:relative; width:100%; height:100%; border-radius:42px; overflow:hidden; background:radial-gradient(ellipse at 50% 40%, var(--phbg) 0%, #050705 100%); box-shadow:inset 0 0 28px rgba(0,0,0,.95); padding:16px 18px; box-sizing:border-box; display:flex; flex-direction:column; color:var(--ph);">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+        <div style="color:var(--c2); letter-spacing:1px;">‹ ЦИ</div>
+        <div style="text-shadow:0 0 5px var(--ph);">{{ clock }}</div>
+      </div>
+      <div style="display:flex; align-items:flex-end; gap:8px; margin-top:8px;">
+        <div style="font-size:44px; line-height:.9; color:var(--c2); text-shadow:0 0 10px var(--c2);">{{ energy }}</div>
+        <div style="display:flex; flex-direction:column; gap:1px; font-size:10px; color:var(--phd); padding-bottom:2px;">
+          <div>/100</div>
+          <div>восстановление</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:2px; margin-top:8px; height:7px;">
+        <sc-for list="{{ energyCells }}" as="c" hint-placeholder-count="20">
+          <div style="flex:1; background:{{ c.bg }}; box-shadow:{{ c.glow }};"></div>
+        </sc-for>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:4px; margin-top:10px; font-size:11px;">
+        <div style="display:flex; gap:6px;"><div style="flex:1; color:var(--phd);">ВСР</div><div>58 мс ▲</div><div style="width:44px; text-align:right; color:var(--phd);">б.52</div></div>
+        <div style="display:flex; gap:6px;"><div style="flex:1; color:var(--phd);">ПУЛЬС ПОКОЯ</div><div>54 ▼</div><div style="width:44px; text-align:right; color:var(--phd);">б.57</div></div>
+        <div style="display:flex; gap:6px;"><div style="flex:1; color:var(--phd);">СОН</div><div>7:42</div><div style="width:44px; text-align:right; color:var(--phd);">86%</div></div>
+      </div>
+      <div style="font-size:10px; color:var(--phd); letter-spacing:1px; margin-top:9px;">ВСР · 7 ДНЕЙ</div>
+      <div style="position:relative; display:flex; align-items:flex-end; gap:4px; height:30px; margin-top:4px;">
+        <div style="position:absolute; left:0; right:0; bottom:48%; border-top:1px dashed var(--phd);"></div>
+        <sc-for list="{{ hrv }}" as="h" hint-placeholder-count="7">
+          <div style="flex:1; height:{{ h.h }}; background:{{ h.bg }}; box-shadow:{{ h.glow }};"></div>
+        </sc-for>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; margin-top:auto; font-size:10px; color:var(--phd);">
+        <div style="flex:1; letter-spacing:1px;">ДОСТОВЕРНОСТЬ</div>
+        <div style="display:flex; gap:2px;">
+          <div style="width:6px; height:8px; background:var(--ph);"></div><div style="width:6px; height:8px; background:var(--ph);"></div><div style="width:6px; height:8px; background:var(--ph);"></div><div style="width:6px; height:8px; background:var(--dim);"></div><div style="width:6px; height:8px; background:var(--dim);"></div>
+        </div>
+      </div>
+      <div style="position:absolute; inset:0; pointer-events:none; background:linear-gradient(160deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.01) 32%, transparent 33%);"></div>
+      <sc-if value="{{ scanlines }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px);"></div>
+      </sc-if>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div style="font-family:'Russo One', sans-serif; font-size:12px; letter-spacing:2px; color:oklch(0.82 0.03 95);">03 · ЦИ</div>
+</div>
+
+<!-- 04 MINDFULNESS -->
+<div data-screen-label="04 Осознанность" style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+ <div style="position:relative; width:252px; height:420px;">
+  <div style="position:absolute; left:51px; top:0; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:8px 8px 0 0; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:51px; top:348px; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:0 0 8px 8px; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:0; top:60px; width:252px; height:300px; border-radius:58px; background:linear-gradient(180deg, oklch(0.46 0.025 105), oklch(0.31 0.02 105)); border:2px solid #15160f; box-sizing:border-box; box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.4), 0 12px 28px rgba(0,0,0,.65);">
+   <div style="position:absolute; right:-13px; top:80px; width:12px; height:44px; background:repeating-linear-gradient(0deg, #2b2c21 0 2px, #a3a28d 2px 4px); border:1px solid #111; border-radius:0 4px 4px 0;"></div>
+   <div style="position:absolute; right:-9px; top:142px; width:8px; height:42px; background:linear-gradient(90deg, #6b6b58, #c9c8b4); border:1px solid #111; border-radius:0 3px 3px 0;"></div>
+   <div style="position:absolute; inset:0; border-radius:56px; pointer-events:none; mix-blend-mode:soft-light; opacity:.5; background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/><feColorMatrix type=%22saturate%22 values=%220%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>');"></div>
+   <div style="position:absolute; top:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; top:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; inset:14px; padding:4px; background:#15160f; border-radius:46px; box-shadow:inset 0 2px 6px #000, 0 1px 0 rgba(255,255,255,.15);">
+    <div style="position:relative; width:100%; height:100%; border-radius:42px; overflow:hidden; background:radial-gradient(ellipse at 50% 40%, var(--phbg) 0%, #050705 100%); box-shadow:inset 0 0 28px rgba(0,0,0,.95); padding:16px 18px; box-sizing:border-box; display:flex; flex-direction:column; color:var(--ph);">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+        <div style="color:var(--c3); letter-spacing:1px;">‹ ОСОЗНАННОСТЬ</div>
+        <div style="text-shadow:0 0 5px var(--ph);">{{ clock }}</div>
+      </div>
+      <sc-if value="{{ idle }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex; align-items:flex-end; gap:8px; margin-top:8px;">
+          <div style="font-size:44px; line-height:.9; color:var(--c3); text-shadow:0 0 10px var(--c3);">{{ mindMin }}</div>
+          <div style="display:flex; flex-direction:column; gap:1px; font-size:10px; color:var(--phd); padding-bottom:2px;">
+            <div>/20 мин</div>
+            <div>{{ mindPct }}% цели</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:2px; margin-top:8px; height:7px;">
+          <sc-for list="{{ mindCells }}" as="c" hint-placeholder-count="20">
+            <div style="flex:1; background:{{ c.bg }}; box-shadow:{{ c.glow }};"></div>
+          </sc-for>
+        </div>
+        <div style="font-size:10px; color:var(--phd); letter-spacing:1px; margin-top:10px;">СЕГОДНЯ</div>
+        <div style="display:flex; flex-direction:column; gap:3px; margin-top:4px; font-size:11px;">
+          <sc-for list="{{ sessions }}" as="s" hint-placeholder-count="2">
+            <div style="display:flex; gap:8px;"><div style="color:var(--phd);">{{ s.t }}</div><div style="flex:1;">{{ s.type }}</div><div>{{ s.min }}м</div></div>
+          </sc-for>
+        </div>
+        <div onClick="{{ start }}" style="margin-top:auto; height:32px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; background:var(--c3); color:#061010; font-family:'Russo One', sans-serif; font-size:12px; letter-spacing:2px; box-shadow:0 0 12px var(--c3); cursor:pointer; user-select:none;" style-active="transform:scale(.97);">▶ НАЧАТЬ</div>
+      </sc-if>
+      <sc-if value="{{ running }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;">
+          <div style="position:relative; width:118px; height:118px; display:flex; align-items:center; justify-content:center;">
+            <div style="position:absolute; inset:0; border-radius:50%; border:1px dashed var(--phd);"></div>
+            <div style="position:absolute; inset:0; border-radius:50%; border:2px solid var(--c3); box-shadow:0 0 14px var(--c3), inset 0 0 14px var(--c3); transform:scale({{ breathScale }});"></div>
+            <div style="font-family:'Russo One', sans-serif; font-size:13px; letter-spacing:2px; color:var(--c3); text-shadow:0 0 6px var(--c3);">{{ breathLabel }}</div>
+          </div>
+          <div style="display:flex; gap:10px; font-size:12px;"><div style="text-shadow:0 0 5px var(--ph);">{{ timer }}</div><div style="color:var(--c3);">+{{ addMin }} мин</div></div>
+        </div>
+        <div onClick="{{ finish }}" style="height:32px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; border:1px solid var(--c3); color:var(--c3); font-family:'Russo One', sans-serif; font-size:12px; letter-spacing:2px; cursor:pointer; user-select:none;" style-active="transform:scale(.97);">■ ЗАВЕРШИТЬ</div>
+      </sc-if>
+      <div style="position:absolute; inset:0; pointer-events:none; background:linear-gradient(160deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.01) 32%, transparent 33%);"></div>
+      <sc-if value="{{ scanlines }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px);"></div>
+      </sc-if>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div style="font-family:'Russo One', sans-serif; font-size:12px; letter-spacing:2px; color:oklch(0.82 0.03 95);">04 · ОСОЗНАННОСТЬ</div>
+</div>
+
+<!-- 05 FACE -->
+<div data-screen-label="05 Циферблат" style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+ <div style="position:relative; width:252px; height:420px;">
+  <div style="position:absolute; left:51px; top:0; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:8px 8px 0 0; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:51px; top:348px; width:150px; height:72px; background:repeating-linear-gradient(0deg, #1b1c15 0 3px, #26271d 3px 6px); border-radius:0 0 8px 8px; box-shadow:inset 0 0 14px #000;"></div>
+  <div style="position:absolute; left:0; top:60px; width:252px; height:300px; border-radius:58px; background:linear-gradient(180deg, oklch(0.46 0.025 105), oklch(0.31 0.02 105)); border:2px solid #15160f; box-sizing:border-box; box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.4), 0 12px 28px rgba(0,0,0,.65);">
+   <div style="position:absolute; right:-13px; top:80px; width:12px; height:44px; background:repeating-linear-gradient(0deg, #2b2c21 0 2px, #a3a28d 2px 4px); border:1px solid #111; border-radius:0 4px 4px 0;"></div>
+   <div style="position:absolute; right:-9px; top:142px; width:8px; height:42px; background:linear-gradient(90deg, #6b6b58, #c9c8b4); border:1px solid #111; border-radius:0 3px 3px 0;"></div>
+   <div style="position:absolute; inset:0; border-radius:56px; pointer-events:none; mix-blend-mode:soft-light; opacity:.5; background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/><feColorMatrix type=%22saturate%22 values=%220%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>');"></div>
+   <div style="position:absolute; top:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; top:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; left:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; bottom:5px; right:96px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #b9b8a2, #3a3a2c);"></div>
+   <div style="position:absolute; inset:14px; padding:4px; background:#15160f; border-radius:46px; box-shadow:inset 0 2px 6px #000, 0 1px 0 rgba(255,255,255,.15);">
+    <div style="position:relative; width:100%; height:100%; border-radius:42px; overflow:hidden; background:radial-gradient(ellipse at 50% 40%, var(--phbg) 0%, #050705 100%); box-shadow:inset 0 0 28px rgba(0,0,0,.95); padding:16px 18px; box-sizing:border-box; display:flex; flex-direction:column; color:var(--ph);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div style="position:relative; width:46px; height:46px;">
+          <svg viewBox="0 0 46 46" style="width:100%; height:100%; transform:rotate(-90deg);">
+            <circle cx="23" cy="23" r="19" fill="none" stroke="var(--c1)" stroke-opacity=".2" stroke-width="5" pathLength="100"></circle>
+            <circle cx="23" cy="23" r="19" fill="none" stroke="var(--c1)" stroke-width="5" pathLength="100" stroke-dasharray="{{ dashStrain }}"></circle>
+            <circle cx="23" cy="23" r="19" fill="none" stroke="#071008" stroke-width="6" pathLength="100" stroke-dasharray="1 4"></circle>
+          </svg>
+          <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--c1); text-shadow:0 0 5px var(--c1);">{{ strain }}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px; font-size:11px; padding-top:4px;">
+          <div style="color:var(--phd);">{{ weekday }}</div>
+          <div>{{ day }}</div>
+        </div>
+      </div>
+      <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+        <div style="font-size:54px; line-height:1; letter-spacing:1px; text-shadow:0 0 12px var(--ph);">{{ clock }}</div>
+      </div>
+      <div style="border:1px solid var(--phd); border-radius:8px; padding:6px 8px; display:flex; flex-direction:column; gap:4px; font-size:11px;">
+        <div style="display:flex; gap:6px;">
+          <div style="color:var(--c1);">НАГР {{ strain }}</div>
+          <div style="flex:1;"></div>
+          <div style="color:var(--c2);">ЦИ {{ energy }}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; color:var(--c3);">
+          <div>ОСОЗН</div>
+          <div style="flex:1; display:flex; gap:2px; height:6px;">
+            <sc-for list="{{ mindCellsShort }}" as="c" hint-placeholder-count="10">
+              <div style="flex:1; background:{{ c.bg }};"></div>
+            </sc-for>
+          </div>
+          <div>{{ mindMin }}м</div>
+        </div>
+      </div>
+      <div style="position:absolute; inset:0; pointer-events:none; background:linear-gradient(160deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.01) 32%, transparent 33%);"></div>
+      <sc-if value="{{ scanlines }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px);"></div>
+      </sc-if>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div style="font-family:'Russo One', sans-serif; font-size:12px; letter-spacing:2px; color:oklch(0.82 0.03 95);">05 · ЦИФЕРБЛАТ</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;rings&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Цветные&quot;,&quot;Монохром&quot;],&quot;default&quot;:&quot;Цветные&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;fastTime&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;scanlines&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  rootRef = React.createRef();
+  state = { tick: 0, now: new Date(), running: false, elapsed: 0, startClock: '', mindBase: 9,
+    sessions: [{ t: '07:10', type: 'Дыхание', min: 5 }, { t: '13:40', type: 'Цигун', min: 4 }] };
+  palettes = {
+    'Цветные': ['oklch(0.76 0.19 42)', 'oklch(0.9 0.2 150)', 'oklch(0.86 0.11 210)'],
+    'Монохром': ['oklch(0.92 0.2 150)', 'oklch(0.78 0.17 150)', 'oklch(0.66 0.14 150)'],
+  };
+  componentDidMount() {
+    this.applyPalette();
+    this.timer = setInterval(() => {
+      this.setState(s => {
+        const u = { tick: s.tick + 1 };
+        if (s.running) u.elapsed = s.elapsed + 0.1;
+        if (u.tick % 10 === 0) u.now = new Date();
+        return u;
+      });
+    }, 100);
+  }
+  componentDidUpdate(pp) { if (pp.rings !== this.props.rings) this.applyPalette(); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  applyPalette() {
+    const p = this.palettes[this.props.rings ?? 'Цветные'] || this.palettes['Цветные'];
+    const el = this.rootRef.current; if (!el) return;
+    p.forEach((c, i) => el.style.setProperty('--c' + (i + 1), c));
+  }
+  hhmm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  cells(pct, n, v) {
+    const on = Math.round(pct / 100 * n);
+    return Array.from({ length: n }, (_, i) => i < on
+      ? { bg: `var(${v})`, glow: `0 0 4px var(${v})` }
+      : { bg: 'var(--dim)', glow: 'none' });
+  }
+  addMin() {
+    const fast = this.props.fastTime ?? true;
+    return Math.floor(fast ? this.state.elapsed : this.state.elapsed / 60);
+  }
+  renderVals() {
+    const s = this.state;
+    const strain = 68, energy = 80, goal = 20;
+    const add = s.running ? this.addMin() : 0;
+    const mindMin = s.mindBase + add;
+    const mindPct = Math.min(100, Math.round(mindMin / goal * 100));
+    const cyc = s.elapsed % 10;
+    const inhale = cyc < 4;
+    const k = inhale ? cyc / 4 : 1 - (cyc - 4) / 6;
+    const ease = 0.5 - Math.cos(k * Math.PI) / 2;
+    const zones = [42, 28, 14, 6, 2];
+    const hrv = [49, 55, 47, 60, 52, 51, 58];
+    const days = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
+    const months = ['ЯНВ', 'ФЕВ', 'МАР', 'АПР', 'МАЙ', 'ИЮН', 'ИЮЛ', 'АВГ', 'СЕН', 'ОКТ', 'НОЯ', 'ДЕК'];
+    const t = Math.floor(s.elapsed);
+    return {
+      rootRef: this.rootRef,
+      scanlines: this.props.scanlines ?? true,
+      clock: this.hhmm(s.now),
+      weekday: days[s.now.getDay()],
+      day: s.now.getDate() + ' ' + months[s.now.getMonth()],
+      strain, energy, mindMin, mindPct,
+      dashStrain: `${strain} 100`, dashEnergy: `${energy} 100`, dashMind: `${mindPct} 100`,
+      strainCells: this.cells(strain, 20, '--c1'),
+      energyCells: this.cells(energy, 20, '--c2'),
+      mindCells: this.cells(mindPct, 20, '--c3'),
+      mindCellsShort: this.cells(mindPct, 10, '--c3'),
+      zones: zones.map((m, i) => ({ z: 'З' + (i + 1), m, w: (m / zones[0] * 100) + '%' })),
+      hrv: hrv.map((v, i) => ({
+        h: ((v - 40) / 25 * 100) + '%',
+        bg: i === hrv.length - 1 ? 'var(--c2)' : 'var(--phd)',
+        glow: i === hrv.length - 1 ? '0 0 6px var(--c2)' : 'none',
+      })),
+      sessions: s.sessions.slice(-3).reverse(),
+      idle: !s.running, running: s.running,
+      breathScale: (0.5 + 0.5 * ease).toFixed(3),
+      breathLabel: inhale ? 'ВДОХ' : 'ВЫДОХ',
+      timer: Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'),
+      addMin: add,
+      start: () => this.setState({ running: true, elapsed: 0, startClock: this.hhmm(new Date()) }),
+      finish: () => {
+        const m = Math.max(1, this.addMin());
+        this.setState(p => ({ running: false, elapsed: 0, mindBase: p.mindBase + m,
+          sessions: [...p.sessions, { t: p.startClock, type: 'Медитация', min: m }] }));
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

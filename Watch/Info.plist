@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>ru</string>
+	<key>CFBundleDisplayName</key>
+	<string>Кольца</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIconFiles</key>
+	<array>
+		<string>AppIcon44x44</string>
+		<string>AppIcon50x50</string>
+		<string>AppIcon51x51</string>
+		<string>AppIcon54x54</string>
+	</array>
+	<key>CFBundleIcons</key>
+	<dict>
+		<key>CFBundlePrimaryIcon</key>
+		<dict>
+			<key>CFBundleIconFiles</key>
+			<array>
+				<string>AppIcon44x44</string>
+				<string>AppIcon50x50</string>
+				<string>AppIcon51x51</string>
+				<string>AppIcon54x54</string>
+			</array>
+		</dict>
+	</dict>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Кольца читают пульс, вариабельность пульса, сон и сессии осознанности, чтобы показывать кольца на часах, а во время силовой тренировки — пульс и калории.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Кольца записывают с часов в Здоровье дыхательные сессии, медитации и силовые тренировки с калориями.</string>
+	<key>RingsKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.kmorozov.rings.shared</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>PTMono-Regular.ttf</string>
+		<string>RussoOne-Regular.ttf</string>
+	</array>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>mindfulness</string>
+		<string>workout-processing</string>
+	</array>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.kmorozov.rings</string>
+</dict>
+</plist>

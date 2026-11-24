@@ -1,0 +1,207 @@
+name: Tracker
+options:
+  bundleIdPrefix: com.kmorozov.rings
+  deploymentTarget:
+    iOS: "16.0"
+    watchOS: "9.0"
+  developmentLanguage: ru
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: HSY37G4FTP
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "4"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
+packages:
+  RingsCore:
+    path: Packages/RingsCore
+
+targets:
+  Tracker:
+    type: application
+    platform: iOS
+    sources:
+      - path: iOS
+        excludes: ["Icons/**"]
+      - path: iOS/Icons
+        buildPhase: resources
+      - path: Shared/RingsUI
+      - path: Shared/AppShared
+      - path: Shared/Fonts
+        buildPhase: resources
+        excludes: ["*.txt"]
+    dependencies:
+      - package: RingsCore
+      - target: TrackerWidgets
+      - target: TrackerWatch
+        embed: true
+        codeSign: true
+        copy:
+          destination: productsDirectory
+          subpath: $(CONTENTS_FOLDER_PATH)/Watch
+    entitlements:
+      path: iOS/Tracker.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.healthkit.background-delivery: true
+        keychain-access-groups: [$(AppIdentifierPrefix)com.kmorozov.rings.shared]
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: Кольца
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        RingsKeychainGroup: $(AppIdentifierPrefix)com.kmorozov.rings.shared
+        CFBundleDevelopmentRegion: ru
+        LSRequiresIPhoneOS: true
+        CFBundleIcons:
+          CFBundlePrimaryIcon:
+            CFBundleIconFiles: [AppIcon60x60]
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        BACKEND_BASE_URL: https://rings-tracker.vercel.app
+        NSHealthShareUsageDescription: Кольца читают пульс, вариабельность пульса, пульс покоя, шаги, дыхание, сон, тренировки, калории, вес тела и сессии осознанности, чтобы считать нагрузку, Ци и осознанность и оценивать расход энергии на силовой тренировке.
+        NSHealthUpdateUsageDescription: Кольца записывают в Здоровье ваши практики — медитации, дыхание, цигун, — а также силовые тренировки и их калории.
+        UIBackgroundModes: [fetch, processing, audio]
+        BGTaskSchedulerPermittedIdentifiers: [com.kmorozov.rings.refresh]
+        UIAppFonts: [PTMono-Regular.ttf, RussoOne-Regular.ttf]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.kmorozov.rings
+            CFBundleURLSchemes: [trackerrings]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kmorozov.rings
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: Кольца
+
+  TrackerWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: iOSWidgets
+      - path: Shared/RingsUI
+      - path: Shared/AppShared/SharedStore.swift
+      - path: Shared/Fonts
+        buildPhase: resources
+        excludes: ["*.txt"]
+    dependencies:
+      - package: RingsCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: iOSWidgets/TrackerWidgets.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)com.kmorozov.rings.shared]
+    info:
+      path: iOSWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Кольца
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        RingsKeychainGroup: $(AppIdentifierPrefix)com.kmorozov.rings.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        UIAppFonts: [PTMono-Regular.ttf, RussoOne-Regular.ttf]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kmorozov.rings.widgets
+
+  TrackerWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Watch
+        excludes: ["Icons/**"]
+      - path: Watch/Icons
+        buildPhase: resources
+      - path: Shared/RingsUI
+      - path: Shared/AppShared
+      - path: Shared/Fonts
+        buildPhase: resources
+        excludes: ["*.txt"]
+    dependencies:
+      - package: RingsCore
+      - target: TrackerWatchWidgets
+    entitlements:
+      path: Watch/TrackerWatch.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        keychain-access-groups: [$(AppIdentifierPrefix)com.kmorozov.rings.shared]
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: Кольца
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        RingsKeychainGroup: $(AppIdentifierPrefix)com.kmorozov.rings.shared
+        CFBundleDevelopmentRegion: ru
+        WKApplication: true
+        CFBundleIconFiles: [AppIcon44x44, AppIcon50x50, AppIcon51x51, AppIcon54x54]
+        CFBundleIcons:
+          CFBundlePrimaryIcon:
+            CFBundleIconFiles: [AppIcon44x44, AppIcon50x50, AppIcon51x51, AppIcon54x54]
+        WKCompanionAppBundleIdentifier: com.kmorozov.rings
+        WKBackgroundModes: [mindfulness, workout-processing]
+        NSHealthShareUsageDescription: Кольца читают пульс, вариабельность пульса, сон и сессии осознанности, чтобы показывать кольца на часах, а во время силовой тренировки — пульс и калории.
+        NSHealthUpdateUsageDescription: Кольца записывают с часов в Здоровье дыхательные сессии, медитации и силовые тренировки с калориями.
+        UIAppFonts: [PTMono-Regular.ttf, RussoOne-Regular.ttf]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kmorozov.rings.watchkitapp
+
+  TrackerWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: WatchWidgets
+      - path: Shared/RingsUI
+      - path: Shared/AppShared/SharedStore.swift
+      - path: Shared/Fonts
+        buildPhase: resources
+        excludes: ["*.txt"]
+    dependencies:
+      - package: RingsCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: WatchWidgets/TrackerWatchWidgets.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)com.kmorozov.rings.shared]
+    info:
+      path: WatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Кольца
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        RingsKeychainGroup: $(AppIdentifierPrefix)com.kmorozov.rings.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        UIAppFonts: [PTMono-Regular.ttf, RussoOne-Regular.ttf]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kmorozov.rings.watchkitapp.complications
+
+schemes:
+  Tracker:
+    build:
+      targets:
+        Tracker: all
+        TrackerWidgets: all
+        TrackerWatch: all
+        TrackerWatchWidgets: all
+    run:
+      config: Debug
+  TrackerWatch:
+    build:
+      targets:
+        TrackerWatch: all
+        TrackerWatchWidgets: all
+    run:
+      config: Debug

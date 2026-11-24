@@ -1,0 +1,108 @@
+import RingsCore
+import SwiftUI
+
+@main
+struct TrackerApp: App {
+    @StateObject private var model = AppModel.shared
+    @StateObject private var training = TrainingModel.shared
+    @StateObject private var meditation = MeditationTimer.shared
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some Scene {
+        WindowGroup {
+            RootView(model: model)
+                .appearance(model.settings.appearance)
+                .preferredColorScheme(.dark)
+                .task { await model.launch() }
+                .alert("Ошибка", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { clearErrors() } })) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(errorText ?? "")
+                }
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active, model.settings.onboardingDone {
+                Task {
+                    await meditation.flushPending()
+                    await training.reconcile()
+                    await model.refresh()
+                }
+            }
+            if phase == .background { model.scheduleAppRefresh() }
+        }
+        .backgroundTask(.appRefresh(AppConstants.backgroundRefreshTask)) {
+            await AppModel.shared.refresh()
+            await AppModel.shared.scheduleAppRefresh()
+        }
+    }
+}
+
+extension TrackerApp {
+    private var errorText: String? { model.errorMessage ?? training.message ?? meditation.message }
+
+    private func clearErrors() {
+        model.errorMessage = nil
+        training.message = nil
+        meditation.message = nil
+    }
+}
+
+struct RootView: View {
+    @ObservedObject var model: AppModel
+    @State private var path: [PhoneRoute] = PhoneDebugLaunch.route.map { [$0] } ?? []
+
+    var body: some View {
+        if model.settings.onboardingDone {
+            NavigationStack(path: $path) {
+                DashboardView(model: model)
+                    .navigationDestination(for: PhoneRoute.self) { route in
+                        switch route {
+                        case .strain: StrainDetailScreen(model: model)
+                        case .energy: EnergyDetailScreen(model: model)
+                        case .mind: MindDetailScreen(model: model)
+                        case .settings: SettingsView(model: model)
+                        case .training: TrainingHomeScreen(model: TrainingModel.shared)
+                        case .trainingHistory: TrainingHistoryScreen(model: TrainingModel.shared)
+                        case .session(let id): SessionDetailScreen(model: TrainingModel.shared, id: id)
+                        case .exercise(let id): ExerciseProgressScreen(model: TrainingModel.shared, exerciseId: id)
+                        case .meditation: MeditationScreen(timer: MeditationTimer.shared, training: TrainingModel.shared)
+                        }
+                    }
+            }
+            // Widgets and complications open `trackerrings://today`; `…/training` and `…/meditation` go straight there.
+            .onOpenURL { url in
+                guard url.scheme == "trackerrings" else { return }
+                switch url.host {
+                case "training", "workout": path = [.training]
+                case "meditation": path = [.meditation]
+                case "today": path = []
+                default: break // `whoop` belongs to the sign-in sheet
+                }
+            }
+        } else {
+            OnboardingView(model: model)
+        }
+    }
+}
+
+/// DEBUG launch arguments for screenshots: `-RingsDemo -RingsRoute strain|energy|mind|settings`.
+enum PhoneDebugLaunch {
+    static var route: PhoneRoute? {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-RingsRoute"), index + 1 < args.count else { return nil }
+        switch args[index + 1] {
+        case "strain": return .strain
+        case "energy": return .energy
+        case "mind": return .mind
+        case "settings": return .settings
+        case "training": return .training
+        case "history": return .trainingHistory
+        case "meditation": return .meditation
+        default: return nil
+        }
+        #else
+        return nil
+        #endif
+    }
+}
