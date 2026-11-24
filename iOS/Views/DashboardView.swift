@@ -81,9 +81,12 @@ struct DashboardView: View {
             }
             Spacer()
             NavigationLink(value: PhoneRoute.settings) {
-                Text("НАСТРОЙКИ")
-                    .font(RingsFont.display(11))
-                    .tracking(2)
+                HStack(spacing: 6) {
+                    Icon(glyph: .gear, size: 15)
+                    Text("НАСТРОЙКИ")
+                        .font(RingsFont.display(11))
+                        .tracking(2)
+                }
                     .padding(.horizontal, 12)
                     .frame(height: 30)
                     .overlay(Capsule().strokeBorder(Phosphor.phd, lineWidth: 1))
@@ -117,7 +120,7 @@ struct DashboardView: View {
     private func practiceRow(_ route: PhoneRoute, label: String, value: String, color: Color) -> some View {
         NavigationLink(value: route) {
             HStack(spacing: 10) {
-                Rectangle().fill(color).frame(width: 11, height: 11).glow(color)
+                CaptionIcon(caption: label, size: 22).glow(color)
                 Text(label)
                 Spacer()
                 Text(value).font(RingsFont.mono(13)).foregroundStyle(Phosphor.phd)
@@ -136,7 +139,7 @@ struct DashboardView: View {
         NavigationLink(value: route) {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 10) {
-                    Rectangle().fill(color).frame(width: 11, height: 11).glow(color)
+                    CaptionIcon(caption: label, size: 22).glow(color)
                     Text(label)
                     Spacer()
                     Text(value).glow(color)

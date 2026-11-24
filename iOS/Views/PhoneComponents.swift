@@ -52,10 +52,13 @@ struct Panel<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let title {
-                Text(title)
-                    .font(RingsFont.mono(13))
-                    .tracking(1.5)
-                    .foregroundStyle(Phosphor.phd)
+                HStack(spacing: 7) {
+                    CaptionIcon(caption: title, size: 16)
+                    Text(title)
+                        .font(RingsFont.mono(13))
+                        .tracking(1.5)
+                }
+                .foregroundStyle(Phosphor.phd)
             }
             content
         }
@@ -92,11 +95,15 @@ struct BackBar<Trailing: View>: View {
     var body: some View {
         HStack {
             Button { dismiss() } label: {
-                Text("‹ \(title)")
-                    .font(RingsFont.mono(16))
-                    .tracking(1.5)
-                    .foregroundStyle(color)
-                    .glow(color, radius: 6)
+                HStack(spacing: 7) {
+                    Text("‹").font(RingsFont.mono(16))
+                    CaptionIcon(caption: title, size: 19)
+                    Text(title)
+                        .font(RingsFont.mono(16))
+                        .tracking(1.5)
+                }
+                .foregroundStyle(color)
+                .glow(color, radius: 6)
             }
             .accessibilityLabel("Назад")
             Spacer()
@@ -182,7 +189,12 @@ struct MetricRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(label).foregroundStyle(Phosphor.phd).frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 6) {
+                CaptionIcon(caption: label, size: 16)
+                Text(label)
+            }
+            .foregroundStyle(Phosphor.phd)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Text(value)
             if let side {
                 Text(side).foregroundStyle(Phosphor.phd).frame(minWidth: 56, alignment: .trailing)

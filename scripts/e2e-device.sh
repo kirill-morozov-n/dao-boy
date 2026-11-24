@@ -6,7 +6,8 @@
 # for the report. You open the app on the phone twice when asked. The tests use their own copy of the strength
 # log; what they write to Apple Health they delete again.
 #
-# Usage: scripts/e2e-device.sh [--no-install]     (build/ must hold the signed Debug build)
+# Usage: scripts/e2e-device.sh [--no-install] [--shots]     (build/ must hold the signed Debug build)
+#   --shots: one launch that only walks the screens and saves screenshots
 set -uo pipefail
 cd "$(dirname "$0")/.."
 BUNDLE=com.kmorozov.rings
@@ -21,16 +22,24 @@ XFER=$(mktemp -d /tmp/rings-e2e.XXXXXX)
 trap 'rm -rf "$XFER"' EXIT
 
 idevice_id -l | grep -q . || { ko "no iPhone on USB"; exit 1; }
-if [ "${1:-}" != "--no-install" ]; then
+SHOTS=0; INSTALL=1
+for a in "$@"; do case "$a" in --shots) SHOTS=1;; --no-install) INSTALL=0;; esac; done
+if [ $INSTALL = 1 ]; then
   ideviceinstaller install "$APP" > "$OUT/install.log" 2>&1 && ok "installed on the iPhone (iOS $(ideviceinfo -k ProductVersion))" \
     || { cat "$OUT/install.log"; ko "install"; exit 1; }
 fi
 
 RUN_ID=$(date +%s)
+if [ $SHOTS = 1 ]; then
+cat > "$XFER/run.json" <<JSON
+{"args": ["-RingsE2E", "shots", "-RingsState", "$RUN_ID", "-RingsSeed", "history", "-RingsReport", "report.json"]}
+JSON
+else
 cat > "$XFER/run.json" <<JSON
 {"args": ["-RingsE2E", "all", "-RingsState", "$RUN_ID", "-RingsSeed", "history", "-RingsReport", "report.json"],
  "next": ["-RingsE2E", "persist", "-RingsState", "$RUN_ID", "-RingsReport", "report2.json"]}
 JSON
+fi
 afc "mkdir /Documents" "mkdir /Documents/e2e" "rm /Documents/e2e/report.json" "rm /Documents/e2e/report2.json" \
     "put $XFER/run.json /Documents/e2e/run.json" > "$OUT/afc.log"
 afc "ls /Documents/e2e" | grep -q run.json && ok "run configuration copied to the iPhone" || { cat "$OUT/afc.log"; ko "AFC copy"; exit 1; }
@@ -66,9 +75,11 @@ collect() { # <report name> <label> <seconds>
 echo
 echo ">>> 1/2  Откройте «Кольца» на iPhone и не трогайте ~2 минуты. Приложение закроется само."
 collect report "iphone" "${WAIT:-600}"
+if [ $SHOTS = 0 ]; then
 echo
 echo ">>> 2/2  Откройте «Кольца» ещё раз и СРАЗУ заблокируйте экран. Через ~40 с прозвучит гонг — после него разблокируйте телефон."
 collect report2 "iphone restart" "${WAIT:-600}"
+fi
 afc "rm /Documents/e2e/run.json" >/dev/null
 
 echo

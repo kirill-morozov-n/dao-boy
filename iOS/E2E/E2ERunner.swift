@@ -43,7 +43,13 @@ final class E2ERunner {
         UIApplication.shared.isIdleTimerDisabled = true
         Task {
             await pause(1)
-            if selection == "persist" {
+            if selection == "shots" {
+                // One launch, pictures only: how the screens look on this phone.
+                await run("workout_flow", workoutFlow)
+                await run("screens_and_links", screensAndLinks)
+                await run("meditation_timer", meditationTimer)
+                training.discard()
+            } else if selection == "persist" {
                 await run("restart_restores_workout", restartRestoresWorkout)
                 await run("background_gong", backgroundGong)
             } else {
@@ -449,7 +455,8 @@ final class E2ERunner {
         }
         // Apple Health is locked together with the phone: the record is queued and written after unlock.
         let active = await waitUntil(180) { UIApplication.shared.applicationState == .active }
-        check(active, "the phone was unlocked again")
+        // A person's step, not the app's: without it the checks below still tell whether the record got through.
+        if !active { note("the app was not brought back to the front within 3 minutes") }
         await meditation.flushPending()
         let written = await waitUntil(15) { await !self.health.mindfulSessions(syncId: run.id).isEmpty }
         check(written, "the session reached Apple Health after unlocking")

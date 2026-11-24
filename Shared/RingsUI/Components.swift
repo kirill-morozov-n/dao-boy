@@ -30,6 +30,7 @@ struct RingsView: View {
                 ForEach(0..<specs.count, id: \.self) { index in
                     ring(specs[index], unit: unit)
                 }
+                YinYang().frame(width: 30 * unit, height: 30 * unit)
             }
             .frame(width: geo.size.width, height: geo.size.height)
             // drop-shadow(0 0 3px rgba(160,255,190,.35))
@@ -57,6 +58,43 @@ struct RingsView: View {
         }
         .frame(width: diameter, height: diameter)
         .rotationEffect(.degrees(-90))
+    }
+}
+
+/// Yin–yang drawn in phosphor: the light half glows, the dark half is the screen itself.
+struct YinYang: View {
+    var body: some View {
+        GeometryReader { geo in
+            let radius = min(geo.size.width, geo.size.height) / 2
+            let centre = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+            let point: (CGFloat, CGFloat, CGFloat, CGFloat) -> CGPoint = { cy, r, degrees, _ in
+                let angle = degrees * .pi / 180
+                return CGPoint(x: centre.x + r * cos(angle), y: centre.y + cy + r * sin(angle))
+            }
+            ZStack {
+                // light half: the right side, plus the upper lobe, minus the lower one
+                Path { path in
+                    var points: [CGPoint] = []
+                    for step in 0...36 { points.append(point(0, radius, -90 + CGFloat(step) * 5, 0)) }           // top → right → bottom
+                    for step in 1...36 { points.append(point(radius / 2, radius / 2, 90 - CGFloat(step) * 5, 0)) } // bottom → centre, bulging right
+                    for step in 1...36 { points.append(point(-radius / 2, radius / 2, 90 + CGFloat(step) * 5, 0)) } // centre → top, bulging left
+                    path.addLines(points)
+                    path.closeSubpath()
+                }
+                .fill(Phosphor.ph)
+                Circle().strokeBorder(Phosphor.ph, lineWidth: max(radius * 0.07, 0.75))
+                    .frame(width: radius * 2, height: radius * 2)
+                    .position(centre)
+                Circle().fill(Phosphor.ink)
+                    .frame(width: radius / 3, height: radius / 3)
+                    .position(x: centre.x, y: centre.y - radius / 2)
+                Circle().fill(Phosphor.ph)
+                    .frame(width: radius / 3, height: radius / 3)
+                    .position(x: centre.x, y: centre.y + radius / 2)
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
     }
 }
 
@@ -278,10 +316,14 @@ struct LegendRow: View {
 
     var body: some View {
         HStack(spacing: 7 * scale) {
-            Rectangle()
-                .fill(color)
-                .frame(width: 8 * scale, height: 8 * scale)
-                .glow(color)
+            if let glyph = Glyph.matching(label) {
+                Icon(glyph: glyph, size: 14 * scale).glow(color)
+            } else {
+                Rectangle()
+                    .fill(color)
+                    .frame(width: 8 * scale, height: 8 * scale)
+                    .glow(color)
+            }
             Text(label)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(value)

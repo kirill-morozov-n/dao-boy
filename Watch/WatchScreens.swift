@@ -45,9 +45,12 @@ struct WatchScreen<Content: View>: View {
 
     private var header: some View {
         Button(action: { if isDetail { dismiss() } }) {
-            Text(isDetail ? "‹ \(title)" : title)
+            HStack(spacing: 4 * watchScale) {
+                if isDetail { Text("‹") }
+                CaptionIcon(caption: title, size: 13 * watchScale)
+                Text(title).tracking(1 * watchScale)
+            }
                 .font(RingsFont.mono(11, scale: watchScale))
-                .tracking(1 * watchScale)
                 .foregroundStyle(titleColor)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
