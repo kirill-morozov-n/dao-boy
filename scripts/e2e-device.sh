@@ -1,5 +1,5 @@
 #!/bin/zsh
-# End-to-end tests of «Кольца» on the connected iPhone.
+# End-to-end tests of «Дао-Бой» on the connected iPhone.
 #
 # Xcode 15.2 cannot attach to iOS 27, so the scenarios are built into the Debug app (iOS/E2E/E2ERunner.swift).
 # This script installs the build, puts the run configuration into the app's Documents over USB (AFC) and waits
@@ -73,11 +73,11 @@ collect() { # <report name> <label> <seconds>
 }
 
 echo
-echo ">>> 1/2  Откройте «Кольца» на iPhone и не трогайте ~2 минуты. Приложение закроется само."
+echo ">>> 1/2  Откройте «Дао-Бой» на iPhone и не трогайте ~2 минуты. Приложение закроется само."
 collect report "iphone" "${WAIT:-600}"
 if [ $SHOTS = 0 ]; then
 echo
-echo ">>> 2/2  Откройте «Кольца» ещё раз и СРАЗУ заблокируйте экран. Через ~40 с прозвучит гонг — после него разблокируйте телефон."
+echo ">>> 2/2  Откройте «Дао-Бой» ещё раз и СРАЗУ заблокируйте экран. Через ~40 с прозвучит гонг — после него разблокируйте телефон."
 collect report2 "iphone restart" "${WAIT:-600}"
 fi
 afc "rm /Documents/e2e/run.json" >/dev/null

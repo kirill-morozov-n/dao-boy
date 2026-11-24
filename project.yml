@@ -12,7 +12,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "5"
+    CURRENT_PROJECT_VERSION: "6"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
 packages:
@@ -52,7 +52,7 @@ targets:
     info:
       path: iOS/Info.plist
       properties:
-        CFBundleDisplayName: Кольца
+        CFBundleDisplayName: Дао-Бой
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         RingsKeychainGroup: $(AppIdentifierPrefix)com.kmorozov.rings.shared
@@ -66,8 +66,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         BACKEND_BASE_URL: https://rings-tracker.vercel.app
-        NSHealthShareUsageDescription: Кольца читают пульс, вариабельность пульса, пульс покоя, шаги, дыхание, сон, тренировки, калории, вес тела и сессии осознанности, чтобы считать нагрузку, Ци и осознанность и оценивать расход энергии на силовой тренировке.
-        NSHealthUpdateUsageDescription: Кольца записывают в Здоровье ваши практики — медитации, дыхание, цигун, — а также силовые тренировки и их калории.
+        NSHealthShareUsageDescription: Дао-Бой читает пульс, вариабельность пульса, пульс покоя, шаги, дыхание, сон, тренировки, калории, вес тела и сессии осознанности, чтобы считать нагрузку, Ци и осознанность и оценивать расход энергии на силовой тренировке.
+        NSHealthUpdateUsageDescription: Дао-Бой записывает в Здоровье ваши практики — медитации, дыхание, цигун, — а также силовые тренировки и их калории.
         UIBackgroundModes: [fetch, processing, audio]
         BGTaskSchedulerPermittedIdentifiers: [com.kmorozov.rings.refresh]
         UIAppFonts: [PTMono-Regular.ttf, RussoOne-Regular.ttf, Phosphor.ttf]
@@ -78,7 +78,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kmorozov.rings
         TARGETED_DEVICE_FAMILY: "1"
-        INFOPLIST_KEY_CFBundleDisplayName: Кольца
+        INFOPLIST_KEY_CFBundleDisplayName: Дао-Бой
 
   TrackerWidgets:
     type: app-extension
@@ -101,7 +101,7 @@ targets:
     info:
       path: iOSWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Кольца
+        CFBundleDisplayName: Дао-Бой
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         RingsKeychainGroup: $(AppIdentifierPrefix)com.kmorozov.rings.shared
@@ -137,7 +137,7 @@ targets:
     info:
       path: Watch/Info.plist
       properties:
-        CFBundleDisplayName: Кольца
+        CFBundleDisplayName: Дао-Бой
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         RingsKeychainGroup: $(AppIdentifierPrefix)com.kmorozov.rings.shared
@@ -149,8 +149,8 @@ targets:
             CFBundleIconFiles: [AppIcon44x44, AppIcon50x50, AppIcon51x51, AppIcon54x54]
         WKCompanionAppBundleIdentifier: com.kmorozov.rings
         WKBackgroundModes: [mindfulness, workout-processing]
-        NSHealthShareUsageDescription: Кольца читают пульс, вариабельность пульса, сон и сессии осознанности, чтобы показывать кольца на часах, а во время силовой тренировки — пульс и калории.
-        NSHealthUpdateUsageDescription: Кольца записывают с часов в Здоровье дыхательные сессии, медитации и силовые тренировки с калориями.
+        NSHealthShareUsageDescription: Дао-Бой читает пульс, вариабельность пульса, сон и сессии осознанности, чтобы показывать кольца на часах, а во время силовой тренировки — пульс и калории.
+        NSHealthUpdateUsageDescription: Дао-Бой записывает с часов в Здоровье дыхательные сессии, медитации и силовые тренировки с калориями.
         UIAppFonts: [PTMono-Regular.ttf, RussoOne-Regular.ttf, Phosphor.ttf]
     settings:
       base:
@@ -177,7 +177,7 @@ targets:
     info:
       path: WatchWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Кольца
+        CFBundleDisplayName: Дао-Бой
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         RingsKeychainGroup: $(AppIdentifierPrefix)com.kmorozov.rings.shared

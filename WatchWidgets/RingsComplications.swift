@@ -15,7 +15,7 @@ struct RingsComplication: Widget {
         StaticConfiguration(kind: AppConstants.complicationKind, provider: RingsProvider()) { entry in
             ComplicationView(entry: entry)
         }
-        .configurationDisplayName("Кольца")
+        .configurationDisplayName("Дао-Бой")
         .description("Нагрузка, Ци и осознанность.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner])
     }

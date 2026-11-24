@@ -31,7 +31,7 @@ final class WatchUITests: XCTestCase {
 
     func testRingsAndDetailScreens() {
         launch([])
-        assertShown("КОЛЬЦА")
+        assertShown("ДАО-БОЙ")
         element("НАГРУЗКА").tap()
         assertShown("ПУЛЬСОВЫЕ ЗОНЫ")
         element("Назад").tap()

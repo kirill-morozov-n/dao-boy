@@ -107,7 +107,7 @@ struct WatchWorkoutView: View {
                     .font(RingsFont.mono(11, scale: watchScale))
                     .foregroundStyle(Phosphor.phd)
             } else {
-                Text("Тренировка запускается на iPhone: Кольца → Силовая.")
+                Text("Тренировка запускается на iPhone: Дао-Бой → Силовая.")
                     .font(RingsFont.mono(11, scale: watchScale))
                     .foregroundStyle(Phosphor.phd)
                     .padding(.top, 8 * watchScale)

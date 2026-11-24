@@ -11,7 +11,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ru</string>
 	<key>CFBundleDisplayName</key>
-	<string>Кольца</string>
+	<string>Дао-Бой</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIcons</key>
@@ -52,9 +52,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Кольца читают пульс, вариабельность пульса, пульс покоя, шаги, дыхание, сон, тренировки, калории, вес тела и сессии осознанности, чтобы считать нагрузку, Ци и осознанность и оценивать расход энергии на силовой тренировке.</string>
+	<string>Дао-Бой читает пульс, вариабельность пульса, пульс покоя, шаги, дыхание, сон, тренировки, калории, вес тела и сессии осознанности, чтобы считать нагрузку, Ци и осознанность и оценивать расход энергии на силовой тренировке.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Кольца записывают в Здоровье ваши практики — медитации, дыхание, цигун, — а также силовые тренировки и их калории.</string>
+	<string>Дао-Бой записывает в Здоровье ваши практики — медитации, дыхание, цигун, — а также силовые тренировки и их калории.</string>
 	<key>RingsKeychainGroup</key>
 	<string>$(AppIdentifierPrefix)com.kmorozov.rings.shared</string>
 	<key>UIAppFonts</key>

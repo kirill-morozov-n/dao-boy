@@ -16,7 +16,7 @@ struct RingsHomeWidget: Widget {
         StaticConfiguration(kind: AppConstants.widgetKind, provider: RingsProvider()) { entry in
             HomeWidgetView(entry: entry)
         }
-        .configurationDisplayName("Кольца")
+        .configurationDisplayName("Дао-Бой")
         .description("Нагрузка, Ци и осознанность за сегодня.")
         .supportedFamilies([.systemSmall, .systemMedium])
         .contentMarginsDisabledIfAvailable()
@@ -29,7 +29,7 @@ struct RingsLockScreenWidget: Widget {
         StaticConfiguration(kind: AppConstants.complicationKind, provider: RingsProvider()) { entry in
             AccessoryWidgetView(entry: entry)
         }
-        .configurationDisplayName("Кольца")
+        .configurationDisplayName("Дао-Бой")
         .description("Кольцо нагрузки и сводка.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }

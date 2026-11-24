@@ -95,7 +95,7 @@ struct RingsHomeView: View {
     @Environment(\.ringColors) private var colors
 
     var body: some View {
-        WatchScreen(title: "КОЛЬЦА", titleColor: Phosphor.phd, isDetail: false) {
+        WatchScreen(title: "ДАО-БОЙ", titleColor: Phosphor.phd, isDetail: false) {
             FitOrScroll {
                 VStack(spacing: 0) {
                     if let state = recorder.state, state.phase == .active {

@@ -20,7 +20,7 @@ struct SettingsView: View {
                         MetricRow(label: "APPLE HEALTH", value: HealthReader.shared.isAvailable ? "ПОДКЛЮЧЕНО" : "НЕДОСТУПНО")
                         Button("Запросить доступ к Здоровью") { Task { await model.requestHealthAccess(); await model.refresh() } }
                             .font(RingsFont.mono(14))
-                        Note(text: "Отдельные типы данных включаются в Настройки → Здоровье → Доступ к данным → Кольца.")
+                        Note(text: "Отдельные типы данных включаются в Настройки → Здоровье → Доступ к данным → Дао-Бой.")
                         Divider().overlay(Phosphor.dim)
                         MetricRow(label: "WHOOP", value: whoop.connected ? "ПОДКЛЮЧЁН" : "НЕ ПОДКЛЮЧЁН")
                         if whoop.connected {

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds, signs (App Store Connect API key, no Xcode login needed) and installs «Кольца» on the paired iPhone and Apple Watch.
+# Builds, signs (App Store Connect API key, no Xcode login needed) and installs «Дао-Бой» on the paired iPhone and Apple Watch.
 # Usage: scripts/install-devices.sh [--no-build]   (--no-build = install the ready build/ as is; env overrides: ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID, IPHONE_ID, WATCH_ID)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -33,4 +33,4 @@ else
 fi
 echo "→ Apple Watch (Developer Mode on, watch unlocked)…"
 xcrun devicectl device install app --device "$WATCH_ID" "$APP/Watch/TrackerWatch.app" || \
-  echo "Watch install failed — включите на часах «Режим разработчика» или установите из приложения Watch на iPhone (Доступные приложения → Кольца)."
+  echo "Watch install failed — включите на часах «Режим разработчика» или установите из приложения Watch на iPhone (Доступные приложения → Дао-Бой)."

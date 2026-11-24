@@ -158,7 +158,7 @@ final class MeditationTimer: ObservableObject {
         }
         savePending(failed)
         if !failed.isEmpty, UIApplication.shared.applicationState == .active, UIApplication.shared.isProtectedDataAvailable {
-            message = "Медитация не записалась в Здоровье. Проверьте доступ: Настройки → Здоровье → Доступ к данным → Кольца."
+            message = "Медитация не записалась в Здоровье. Проверьте доступ: Настройки → Здоровье → Доступ к данным → Дао-Бой."
         }
         if saved { await AppModel.shared.refresh() }
     }
