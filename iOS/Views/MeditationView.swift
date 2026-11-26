@@ -72,14 +72,18 @@ struct MeditationScreen: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Длительность \(minutes) минут")
             Panel(title: "ДЛИТЕЛЬНОСТЬ") {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8)], spacing: 8) {
+                // One row: seven presets fit without the empty eighth cell a 4-column grid leaves.
+                HStack(spacing: 6) {
                     ForEach(MeditationRun.presets, id: \.self) { value in
-                        BoxButton(title: "\(value)", color: colors.mind, filled: minutes == value, height: 44) { minutes = value }
+                        BoxButton(title: "\(value)", color: colors.mind, filled: minutes == value, height: 44, padding: 2) { minutes = value }
                             .accessibilityLabel("\(value) минут")
                     }
                 }
-                HStack(spacing: 8) {
-                    Text("Своя:").font(RingsFont.mono(15))
+                HStack(spacing: 6) {
+                    Text("Своя, мин").font(RingsFont.mono(15)).foregroundStyle(Phosphor.phd)
+                    Spacer(minLength: 8)
+                    StepButton(title: "−", color: colors.mind, enabled: minutes > 1) { minutes -= 1 }
+                        .accessibilityLabel("Меньше на минуту")
                     TextField("20", text: $typed)
                         .keyboardType(.numberPad)
                         .focused($typing)
@@ -87,11 +91,10 @@ struct MeditationScreen: View {
                         .font(RingsFont.mono(20))
                         .foregroundStyle(colors.mind)
                         .frame(width: 72, height: 44)
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(colors.mind.opacity(typing ? 1 : 0.6), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(colors.mind.opacity(typing ? 1 : 0.7), lineWidth: 1))
                         .accessibilityLabel("Своя длительность, минут")
-                    Text("мин").font(RingsFont.mono(15)).foregroundStyle(Phosphor.phd)
-                    Spacer()
-                    Stepper("Минуты", value: $minutes, in: 1...180).labelsHidden()
+                    StepButton(title: "+", color: colors.mind, enabled: minutes < 180) { minutes += 1 }
+                        .accessibilityLabel("Больше на минуту")
                 }
             }
             PillButton(title: "\u{25B6}\u{FE0E} НАЧАТЬ · \(minutes) МИН", color: colors.mind, filled: true) {
@@ -99,7 +102,7 @@ struct MeditationScreen: View {
                 timer.start(minutes: minutes)
             }
             .environment(\.ringScale, 1.3)
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
                 if timer.finishedMinutes == nil { Perk(.meditation, size: 92).foregroundStyle(colors.mind) }
                 Note(text: "Гонг в начале и в конце. Экран можно заблокировать — таймер продолжит идти. Гонг прозвучит и в беззвучном режиме, на громкости медиа.")
             }

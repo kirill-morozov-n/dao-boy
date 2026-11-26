@@ -356,9 +356,8 @@ struct AddPracticeSheet: View {
                                in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                         .font(RingsFont.mono(15))
                         .tint(colors.mind)
-                    Stepper(value: $minutes, in: 1...180) {
-                        Text("Длительность: \(minutes) мин").font(RingsFont.mono(15))
-                    }
+                    ValueStepper(label: "Длительность, мин", text: "\(minutes)", value: $minutes,
+                                 range: 1...180, step: 1, color: colors.mind)
                 }
                 Panel(title: "ДЫХАНИЙ В МИНУТУ") {
                     HStack(spacing: 6) {

@@ -36,15 +36,18 @@ struct BoxButton: View {
     var color: Color
     var filled = false
     var height: CGFloat = 36
+    var fontSize: CGFloat = 14
+    /// Horizontal inset of the title; narrow buttons in a row pass less.
+    var padding: CGFloat = 10
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(RingsFont.mono(14))
+                .font(RingsFont.mono(fontSize))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, padding)
                 .frame(maxWidth: .infinity)
                 .frame(height: height)
                 .foregroundStyle(filled ? Phosphor.ink : color)
@@ -53,6 +56,64 @@ struct BoxButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
+    }
+}
+
+/// «−» / «+» square beside a value — the panel-styled stand-in for the grey system Stepper.
+struct StepButton: View {
+    var title: String
+    var color: Color
+    var enabled = true
+    var action: () -> Void
+
+    var body: some View {
+        BoxButton(title: title, color: color, height: 44, fontSize: 20, padding: 0, action: action)
+            .frame(width: 44)
+            .disabled(!enabled)
+            .opacity(enabled ? 1 : 0.35)
+    }
+}
+
+/// «Подпись   [−] значение [+]»: a Stepper drawn like the rest of the panel. The unit goes in the label
+/// («Длительность, мин»), so the value box stays one width.
+struct ValueStepper<Value: Strideable>: View {
+    var label: String
+    var text: String
+    @Binding var value: Value
+    var range: ClosedRange<Value>
+    var step: Value.Stride
+    var color: Color
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(label)
+                .font(RingsFont.mono(15))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            StepButton(title: "−", color: color, enabled: value > range.lowerBound) { change(by: -step) }
+            Text(text)
+                .font(RingsFont.mono(20))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(width: 72, height: 44)
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(color.opacity(0.7), lineWidth: 1))
+            StepButton(title: "+", color: color, enabled: value < range.upperBound) { change(by: step) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(text)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: change(by: step)
+            case .decrement: change(by: -step)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func change(by delta: Value.Stride) {
+        value = min(max(value.advanced(by: delta), range.lowerBound), range.upperBound)
     }
 }
 

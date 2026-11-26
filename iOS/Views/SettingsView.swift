@@ -38,21 +38,18 @@ struct SettingsView: View {
                     WhoopHintPanel(model: training, dismissible: false)
 
                     Panel(title: "СИЛОВАЯ") {
-                        Stepper(value: $training.settings.restSeconds, in: 30...300, step: 15) {
-                            Text("Отдых между подходами: \(Display.timer(TimeInterval(training.settings.restSeconds)))")
-                                .font(RingsFont.mono(15))
-                        }
+                        ValueStepper(label: "Отдых между подходами",
+                                     text: Display.timer(TimeInterval(training.settings.restSeconds)),
+                                     value: $training.settings.restSeconds, range: 30...300, step: 15, color: Phosphor.ph)
                         MetricRow(label: "ТРЕНИРОВОК В ЖУРНАЛЕ", value: "\(training.sessions.count)")
                         FoldNote(text: "Журнал хранится только на этом iPhone. Тренировки также записываются в Здоровье: с часами — с пульсом и калориями, без часов — с оценкой калорий по весу тела.")
                     }
 
                     Panel(title: "ЦЕЛИ") {
-                        Stepper(value: $model.settings.mindfulGoalMinutes, in: 5...120, step: 5) {
-                            Text("Осознанность: \(model.settings.mindfulGoalMinutes) мин").font(RingsFont.mono(15))
-                        }
-                        Stepper(value: $model.settings.sleepNeedHours, in: 6...10, step: 0.5) {
-                            Text("Потребность во сне: \(String(format: "%.1f", model.settings.sleepNeedHours)) ч").font(RingsFont.mono(15))
-                        }
+                        ValueStepper(label: "Осознанность, мин", text: "\(model.settings.mindfulGoalMinutes)",
+                                     value: $model.settings.mindfulGoalMinutes, range: 5...120, step: 5, color: Phosphor.ph)
+                        ValueStepper(label: "Потребность во сне, ч", text: String(format: "%.1f", model.settings.sleepNeedHours),
+                                     value: $model.settings.sleepNeedHours, range: 6...10, step: 0.5, color: Phosphor.ph)
                         Toggle(isOn: Binding(
                             get: { model.settings.maxHeartRateOverride == nil },
                             set: { model.settings.maxHeartRateOverride = $0 ? nil : model.autoMaxHeartRate })) {
@@ -60,10 +57,9 @@ struct SettingsView: View {
                         }
                         .tint(Phosphor.ph)
                         if let override = model.settings.maxHeartRateOverride {
-                            Stepper(value: Binding(get: { override }, set: { model.settings.maxHeartRateOverride = $0 }),
-                                    in: 140...220, step: 1) {
-                                Text("Макс. пульс: \(Int(override))").font(RingsFont.mono(15))
-                            }
+                            ValueStepper(label: "Макс. пульс, уд/мин", text: "\(Int(override))",
+                                         value: Binding(get: { override }, set: { model.settings.maxHeartRateOverride = $0 }),
+                                         range: 140...220, step: 1, color: Phosphor.ph)
                         }
                     }
 
