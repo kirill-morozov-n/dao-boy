@@ -78,6 +78,25 @@ final class TrainingSupportTests: XCTestCase {
         XCTAssertTrue(GongSynth.samples(seconds: 0).isEmpty)
     }
 
+    func testGongIsNotHeardAtZeroMediaVolume() {
+        // iOS 27, 2026-11-27: media volume 0 since the morning alarm — the gong played and nobody heard it.
+        XCTAssertFalse(GongSynth.audible(atVolume: 0))
+        XCTAssertFalse(GongSynth.audible(atVolume: 0.001))
+        XCTAssertTrue(GongSynth.audible(atVolume: 1.0 / 16), "the lowest step of the volume buttons")
+        XCTAssertTrue(GongSynth.audible(atVolume: 1))
+    }
+
+    func testEndSignalPrefersTheSystemAlarm() {
+        // iOS 27, 2026-11-30: silent switch on, media volume 0 — only a system alarm (AlarmKit) is heard, like the Clock timer.
+        XCTAssertEqual(MeditationEndSignal.choose(alarmScheduled: true, audioRunning: true, volume: 0), .alarm)
+        XCTAssertEqual(MeditationEndSignal.choose(alarmScheduled: true, audioRunning: false, volume: 1), .alarm)
+        XCTAssertEqual(MeditationEndSignal.choose(alarmScheduled: true, audioRunning: true, volume: 1), .alarm,
+                       "never both: the alarm already plays the gong")
+        XCTAssertEqual(MeditationEndSignal.choose(alarmScheduled: false, audioRunning: true, volume: 0.5), .gong)
+        XCTAssertEqual(MeditationEndSignal.choose(alarmScheduled: false, audioRunning: true, volume: 0), .notification)
+        XCTAssertEqual(MeditationEndSignal.choose(alarmScheduled: false, audioRunning: false, volume: 1), .notification)
+    }
+
     // MARK: Meditation clock
 
     func testMeditationRun() {

@@ -474,6 +474,23 @@ final class TrainingTests: XCTestCase {
         XCTAssertTrue(last.tickedLocally(at: t0).allDone)
     }
 
+    /// The same state drives the Lock Screen Live Activity: it needs the start of the rest for its progress bar
+    /// and must be Hashable to be the activity's content.
+    func testLiveStateForTheLockScreen() throws {
+        let s = session()
+        let rest = t0.addingTimeInterval(120)
+        let resting = LiveWorkoutState.make(session: s, exerciseIndex: 0, restEndsAt: rest, restTotal: 90)
+        XCTAssertEqual(resting.restStartedAt, t0.addingTimeInterval(30))
+        XCTAssertNil(LiveWorkoutState.make(session: s, exerciseIndex: 0, restEndsAt: nil, restTotal: nil).restStartedAt)
+        // Without a total the bar starts at the end, never after it.
+        XCTAssertEqual(LiveWorkoutState.make(session: s, exerciseIndex: 0, restEndsAt: rest, restTotal: nil).restStartedAt, rest)
+        XCTAssertEqual(LiveWorkoutState.make(session: s, exerciseIndex: 0, restEndsAt: rest, restTotal: -5).restStartedAt, rest)
+
+        let decoded = try JSONDecoder.rings.decode(LiveWorkoutState.self, from: JSONEncoder.rings.encode(resting))
+        XCTAssertEqual(decoded, resting)
+        XCTAssertEqual(Set([resting, decoded]).count, 1)
+    }
+
     func testLiveStateOrdering() {
         var s = session()
         let old = LiveWorkoutState.make(session: s, exerciseIndex: 0, restEndsAt: nil, restTotal: nil)

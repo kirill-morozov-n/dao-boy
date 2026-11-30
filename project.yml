@@ -2,7 +2,7 @@ name: Tracker
 options:
   bundleIdPrefix: com.kmorozov.rings
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "16.2"
     watchOS: "9.0"
   developmentLanguage: ru
   createIntermediateGroups: true
@@ -12,7 +12,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "8"
+    CURRENT_PROJECT_VERSION: "11"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
 packages:
@@ -30,6 +30,7 @@ targets:
         buildPhase: resources
       - path: Shared/RingsUI
       - path: Shared/AppShared
+      - path: Shared/LiveActivity
       - path: Shared/Perks
         buildPhase: resources
       - path: Shared/Fonts
@@ -71,6 +72,10 @@ targets:
         NSHealthShareUsageDescription: Дао-Бой читает пульс, вариабельность пульса, пульс покоя, шаги, дыхание, сон, тренировки, калории, вес тела и сессии осознанности, чтобы считать нагрузку, Ци и осознанность и оценивать расход энергии на силовой тренировке.
         NSHealthUpdateUsageDescription: Дао-Бой записывает в Здоровье ваши практики — медитации, дыхание, цигун, — а также силовые тренировки и их калории.
         UIBackgroundModes: [fetch, processing, audio]
+        # Meditation timer and strength session on the Lock Screen and in the Dynamic Island.
+        NSSupportsLiveActivities: true
+        # The end of a meditation rings as a system alarm (AlarmKit): through the silent switch and at zero media volume.
+        NSAlarmKitUsageDescription: Гонг в конце медитации звучит как будильник — в беззвучном режиме и на нулевой громкости, как у таймера iPhone.
         BGTaskSchedulerPermittedIdentifiers: [com.kmorozov.rings.refresh]
         UIAppFonts: [PTMono-Regular.ttf, RussoOne-Regular.ttf, Phosphor.ttf]
         CFBundleURLTypes:
@@ -81,6 +86,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.kmorozov.rings
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_KEY_CFBundleDisplayName: Дао-Бой
+        # AlarmKit is iOS 26+, the app runs from 16.2: it must not be required at launch.
+        OTHER_LDFLAGS: ["$(inherited)", "-weak_framework", "AlarmKit"]
 
   TrackerWidgets:
     type: app-extension
@@ -88,6 +95,7 @@ targets:
     sources:
       - path: iOSWidgets
       - path: Shared/RingsUI
+      - path: Shared/LiveActivity
       - path: Shared/AppShared/SharedStore.swift
       - path: Shared/Fonts
         buildPhase: resources

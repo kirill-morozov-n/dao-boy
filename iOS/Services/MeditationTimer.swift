@@ -9,8 +9,12 @@ import UserNotifications
 ///
 /// iOS suspends an app seconds after the screen locks, so a plain timer would never ring. While a session runs the app
 /// keeps an audio session open and plays silence between the gongs — that is what keeps it alive in the background.
-/// The end is always taken from the wall clock, and a local notification with the same gong is scheduled as a backup
-/// in case iOS stops the app anyway (a phone call, a crash).
+/// The end is always taken from the wall clock.
+///
+/// The end is rung by a system alarm (`MeditationAlarm`, iOS 26+), like the Clock timer: heard with the silent switch on
+/// and the media volume at zero, even if iOS stops the app. Without one (older iOS, alarms refused) the app plays the
+/// gong itself, and a local notification with the same gong is the backup in case iOS stops the app anyway (a phone
+/// call, a crash) — or the media volume is at zero, when the app's own gong plays and is not heard.
 @MainActor
 final class MeditationTimer: ObservableObject {
     static let shared = MeditationTimer()
@@ -19,6 +23,14 @@ final class MeditationTimer: ObservableObject {
     /// Minutes written to Apple Health by the session that just ended (shown until dismissed).
     @Published var finishedMinutes: Int?
     @Published var message: String?
+    /// The media volume is at zero: the gong would play and not be heard (the timer screen says so).
+    @Published private(set) var volumeMuted = false
+    /// The session that just ended rang with the media volume at zero: the notification signalled the end instead.
+    @Published private(set) var lastGongMuted = false
+    /// The end of the running session is in the system's alarms: it will be heard whatever the volume.
+    @Published private(set) var alarmScheduled = false
+    /// What signalled the end of the session that just ended with the time up (read by the device tests).
+    private(set) var lastEndSignal: MeditationEndSignal?
 
     private let store = TrainingModel.shared.store
     private let health = HealthReader.shared
@@ -30,9 +42,10 @@ final class MeditationTimer: ObservableObject {
     private var graphBuilt = false
     private var clock: Task<Void, Never>?
     private var observers: [NSObjectProtocol] = []
+    private var volumeObservation: NSKeyValueObservation?
 
-    private static let notificationId = "rings.meditation.end"
-    private static let soundFile = "rings-gong-v1.wav"
+    static let notificationId = "rings.meditation.end"
+    static let soundFile = "rings-gong-v1.wav"
     private static let pendingKey = "meditationPendingSaves"
     /// The app's own gong is skipped when it wakes up this late — the notification has already rung.
     private static let lateGongLimit: TimeInterval = 10
@@ -56,10 +69,12 @@ final class MeditationTimer: ObservableObject {
         let run = TestHooks.shortened(MeditationRun(start: Date(), minutes: minutes))
         self.run = run
         finishedMinutes = nil
+        lastGongMuted = false
         store.saveMeditation(run)
         TrainingModel.shared.settings.meditationMinutes = minutes
+        LiveActivities.shared.syncMeditation(run)
         startAudio(playGong: true)
-        scheduleBackupNotification(for: run)
+        scheduleEndSignal(for: run)
         startClock()
     }
 
@@ -69,9 +84,18 @@ final class MeditationTimer: ObservableObject {
         end(run, at: Date(), ring: false)
     }
 
+    /// With the app in front: puts up the Lock Screen timer a background launch could not start.
+    /// (Never takes one away — at launch this may run before `restore()` has picked the session up.)
+    func syncLiveActivity() {
+        if let run { LiveActivities.shared.syncMeditation(run) }
+    }
+
     /// Called at launch: a session that was running when the app died is resumed or, if its time has passed, recorded.
     func restore() {
         guard run == nil, let saved = store.loadMeditation() else {
+            // Nothing runs: a Lock Screen timer or an alarm left from a session that is gone is taken away.
+            if run == nil { LiveActivities.shared.syncMeditation(nil) }
+            MeditationAlarm.cancelOrphans(keeping: run?.id)
             Task { await flushPending() }
             return
         }
@@ -79,8 +103,16 @@ final class MeditationTimer: ObservableObject {
             end(saved, at: Date(), ring: false)
         } else {
             run = saved
+            LiveActivities.shared.syncMeditation(saved)
             startAudio(playGong: false)
-            scheduleBackupNotification(for: saved)
+            MeditationAlarm.cancelOrphans(keeping: saved.id)
+            if MeditationAlarm.isScheduled(saved.id) {
+                // The alarm outlived the app: it still rings on time, nothing else is needed.
+                alarmScheduled = true
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationId])
+            } else {
+                scheduleEndSignal(for: saved)
+            }
             startClock()
         }
     }
@@ -107,11 +139,28 @@ final class MeditationTimer: ObservableObject {
         clock = nil
         self.run = nil
         store.saveMeditation(nil)
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationId])
+        // One signal, never two: the system alarm rings by itself at the planned end, so the app's gong stays quiet.
+        // Without an alarm the app's gong counts only if it is heard. At zero media volume (or with no audio) it is
+        // not, and the notification is left to ring 3 s later instead: banner and vibration, in ring mode the gong at
+        // ringer volume.
+        let volume = AVAudioSession.sharedInstance().outputVolume
+        let signal = MeditationEndSignal.choose(alarmScheduled: alarmScheduled, audioRunning: engine.isRunning, volume: volume)
+        alarmScheduled = false
+        if date < run.plannedEnd { MeditationAlarm.cancel(run.id) }
+        if ring && signal != .alarm { playGong() }
+        lastGongMuted = ring && signal == .notification && !GongSynth.audible(atVolume: volume)
+        lastEndSignal = ring ? signal : nil
+        let heard = ring && signal != .notification
+        let notifications = UNUserNotificationCenter.current()
+        if heard || !ring {
+            notifications.removePendingNotificationRequests(withIdentifiers: [Self.notificationId])
+        }
+        if heard {
+            notifications.removeDeliveredNotifications(withIdentifiers: [Self.notificationId])
+        }
         if ring {
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.notificationId])
-            playGong()
-            // Keep the audio alive until the gong has faded.
+            // Keep the audio alive until the gong has faded — with the alarm too: the app stays awake meanwhile to
+            // turn the Lock Screen timer into «окончена» and queue the session for Apple Health.
             Task { [weak self] in
                 try? await Task.sleep(nanoseconds: UInt64((GongSynth.seconds + 0.5) * 1_000_000_000))
                 guard let self, self.run == nil else { return }
@@ -120,8 +169,11 @@ final class MeditationTimer: ObservableObject {
         } else {
             stopAudio()
         }
-        guard let recordedEnd = run.recordedEnd(stoppedAt: date) else { return }
-        finishedMinutes = max(1, Int((recordedEnd.timeIntervalSince(run.start) / 60).rounded()))
+        let recordedEnd = run.recordedEnd(stoppedAt: date)
+        let minutes = recordedEnd.map { max(1, Int(($0.timeIntervalSince(run.start) / 60).rounded())) }
+        LiveActivities.shared.endMeditation(run, recordedMinutes: minutes, completed: date >= run.plannedEnd)
+        guard let recordedEnd, let minutes else { return }
+        finishedMinutes = minutes
         addPending(Pending(id: run.id, start: run.start, end: recordedEnd))
         Task { await flushPending() }
     }
@@ -212,12 +264,24 @@ final class MeditationTimer: ObservableObject {
             message = "Не удалось включить звук таймера: \(error.localizedDescription)"
             return
         }
+        watchVolume()
         if let silenceBuffer {
             silence.stop()
             silence.scheduleBuffer(silenceBuffer, at: nil, options: .loops)
             silence.play()
         }
         if ring { playGong() }
+    }
+
+    /// The media volume is only reported while the audio session is active, i.e. while a session runs.
+    private func watchVolume() {
+        let session = AVAudioSession.sharedInstance()
+        volumeMuted = !GongSynth.audible(atVolume: session.outputVolume)
+        guard volumeObservation == nil else { return }
+        volumeObservation = session.observe(\.outputVolume, options: [.new]) { [weak self] _, change in
+            guard let volume = change.newValue else { return }
+            Task { @MainActor [weak self] in self?.volumeMuted = !GongSynth.audible(atVolume: volume) }
+        }
     }
 
     /// After a phone call or a change of headphones: bring the audio back if the session is still running.
@@ -245,10 +309,11 @@ final class MeditationTimer: ObservableObject {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
-    // MARK: Backup notification
+    // MARK: Alarm and backup notification
 
-    /// Notification sounds must be files in `Library/Sounds`; the gong is synthesised into one on first use.
-    private static func installNotificationSound() -> Bool {
+    /// Alarm and notification sounds are looked up in `Library/Sounds` (and the app bundle, which ships the same file);
+    /// the gong is synthesised into one on first use.
+    static func installGongSound() -> Bool {
         guard let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else { return false }
         let directory = library.appendingPathComponent("Sounds", isDirectory: true)
         let url = directory.appendingPathComponent(soundFile)
@@ -262,6 +327,24 @@ final class MeditationTimer: ObservableObject {
         }
     }
 
+    /// The system alarm when it can be had; otherwise the backup notification (the app's own gong rings as well).
+    private func scheduleEndSignal(for run: MeditationRun) {
+        alarmScheduled = false
+        guard TestHooks.notificationsEnabled else { return }
+        Task {
+            if await MeditationAlarm.schedule(run) {
+                if self.run?.id == run.id {
+                    alarmScheduled = true
+                    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationId])
+                } else {
+                    MeditationAlarm.cancel(run.id) // stopped while the permission dialog was open
+                }
+            } else if self.run?.id == run.id {
+                scheduleBackupNotification(for: run)
+            }
+        }
+    }
+
     private func scheduleBackupNotification(for run: MeditationRun) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationId])
@@ -272,7 +355,7 @@ final class MeditationTimer: ObservableObject {
             let content = UNMutableNotificationContent()
             content.title = "Медитация окончена"
             content.body = "\(Int(run.planned / 60)) мин"
-            content.sound = Self.installNotificationSound()
+            content.sound = Self.installGongSound()
                 ? UNNotificationSound(named: UNNotificationSoundName(Self.soundFile)) : .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(delay, 1), repeats: false)
             try? await center.add(UNNotificationRequest(identifier: Self.notificationId, content: content, trigger: trigger))

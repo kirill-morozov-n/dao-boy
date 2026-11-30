@@ -54,6 +54,9 @@ struct MeditationScreen: View {
                     Perk(.meditation, size: 120).foregroundStyle(colors.mind).frame(maxWidth: .infinity)
                     ScoreHeader(value: "\(done)", color: colors.mind, lineOne: "мин", lineTwo: "записано в Здоровье")
                     Note(text: "Сессия попадёт в кольцо осознанности и, если в WHOOP включён Apple Health, — в WHOOP.")
+                    if timer.lastGongMuted {
+                        VolumeWarning(text: "Гонга в конце не было слышно: громкость медиа была на нуле, поэтому пришло уведомление. Перед началом прибавьте громкость кнопками сбоку.")
+                    }
                 }
             }
             TimerRing(percent: 0, color: colors.mind) {
@@ -104,9 +107,12 @@ struct MeditationScreen: View {
             .environment(\.ringScale, 1.3)
             HStack(alignment: .center, spacing: 12) {
                 if timer.finishedMinutes == nil { Perk(.meditation, size: 92).foregroundStyle(colors.mind) }
-                Note(text: "Гонг в начале и в конце. Экран можно заблокировать — таймер продолжит идти. Гонг прозвучит и в беззвучном режиме, на громкости медиа.")
+                Note(text: "Гонг в начале и в конце. Экран можно заблокировать — таймер будет виден на экране блокировки. В конце зазвонит будильник, как у таймера iPhone: и в беззвучном режиме, и на нулевой громкости. Остановите его кнопкой на экране.")
             }
             .padding(.horizontal, 4)
+            if MeditationAlarm.denied {
+                VolumeWarning(text: "Будильники для Дао-Бой выключены — в беззвучном режиме конец будет только вибрацией. Включите их: Настройки → Дао-Бой.")
+            }
         }
     }
 
@@ -134,7 +140,11 @@ struct MeditationScreen: View {
                 .accessibilityLabel("Осталось \(Int((run.remaining(now: context.date) / 60).rounded(.up))) минут")
                 PillButton(title: "\u{25A0}\u{FE0E} ЗАВЕРШИТЬ", color: colors.mind, filled: false) { timer.stop() }
                     .environment(\.ringScale, 1.3)
-                Note(text: "Можно заблокировать экран. При досрочном завершении запишется прошедшее время (от 1 минуты), без гонга.")
+                // With the system alarm the end is heard whatever the volume; only the app's own gong needs it.
+                if timer.volumeMuted && !timer.alarmScheduled {
+                    VolumeWarning(text: "Громкость медиа на нуле — гонга не будет слышно. Прибавьте её кнопками сбоку, это можно сделать и на заблокированном экране.")
+                }
+                Note(text: "Можно заблокировать экран — таймер будет виден на нём. При досрочном завершении запишется прошедшее время (от 1 минуты), без гонга.")
                     .padding(.horizontal, 4)
                 Perk(.mind, size: 170)
                     .foregroundStyle(colors.mind)
@@ -143,5 +153,23 @@ struct MeditationScreen: View {
                     .padding(.top, 8)
             }
         }
+    }
+}
+
+/// The media volume is at zero: said in the timer's own colour, not dimmed like the other notes.
+private struct VolumeWarning: View {
+    @Environment(\.ringColors) private var colors
+    var text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Icon(glyph: .warning, size: 15)
+            Text(text)
+                .font(RingsFont.mono(13))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(colors.mind)
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
     }
 }

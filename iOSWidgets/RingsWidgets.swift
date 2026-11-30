@@ -7,6 +7,8 @@ struct RingsWidgetsBundle: WidgetBundle {
     var body: some Widget {
         RingsHomeWidget()
         RingsLockScreenWidget()
+        MeditationLiveActivity()
+        WorkoutLiveActivity()
     }
 }
 

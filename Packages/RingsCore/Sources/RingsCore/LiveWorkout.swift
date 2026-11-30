@@ -1,7 +1,8 @@
 import Foundation
 
 /// What the iPhone tells the watch about the running strength session. The phone owns the truth.
-public struct LiveWorkoutState: Codable, Equatable, Sendable {
+/// The same state is the content of the Lock Screen Live Activity (hence `Hashable`).
+public struct LiveWorkoutState: Codable, Hashable, Sendable {
     public enum Phase: String, Codable, Sendable {
         case active, finished, discarded
     }
@@ -33,6 +34,12 @@ public struct LiveWorkoutState: Codable, Equatable, Sendable {
     public var nextName: String?
 
     public var allDone: Bool { doneSets >= totalSets && totalSets > 0 }
+
+    /// Start of the current rest, for a progress bar that runs from here to `restEndsAt`.
+    public var restStartedAt: Date? {
+        guard let restEndsAt else { return nil }
+        return restEndsAt.addingTimeInterval(-max(restTotal ?? 0, 0))
+    }
 }
 
 public extension LiveWorkoutState {

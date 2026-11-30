@@ -51,10 +51,14 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Гонг в конце медитации звучит как будильник — в беззвучном режиме и на нулевой громкости, как у таймера iPhone.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Дао-Бой читает пульс, вариабельность пульса, пульс покоя, шаги, дыхание, сон, тренировки, калории, вес тела и сессии осознанности, чтобы считать нагрузку, Ци и осознанность и оценивать расход энергии на силовой тренировке.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Дао-Бой записывает в Здоровье ваши практики — медитации, дыхание, цигун, — а также силовые тренировки и их калории.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>RingsKeychainGroup</key>
 	<string>$(AppIdentifierPrefix)com.kmorozov.rings.shared</string>
 	<key>UIAppFonts</key>

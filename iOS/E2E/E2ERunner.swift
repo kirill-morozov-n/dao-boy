@@ -1,9 +1,11 @@
 #if DEBUG
+import ActivityKit
 import AVFoundation
 import HealthKit
 import RingsCore
 import SwiftUI
 import UIKit
+import UserNotifications
 
 /// End-to-end scenarios that run inside the app on a real iPhone (see `scripts/e2e-device.sh`).
 ///
@@ -125,6 +127,41 @@ final class E2ERunner {
         check(FileManager.default.fileExists(atPath: url.path), "screenshot \(name)")
     }
 
+    /// A Live Activity's Lock Screen view drawn into the screenshots (the Lock Screen itself cannot be captured).
+    private func picture<V: View>(_ name: String, _ view: V) {
+        let renderer = ImageRenderer(content: view.frame(width: 360).environment(\.colorScheme, .dark))
+        renderer.scale = 3
+        let url = shots.appendingPathComponent("\(name).png")
+        try? renderer.uiImage?.pngData()?.write(to: url)
+        check(FileManager.default.fileExists(atPath: url.path), "picture \(name)")
+    }
+
+    // MARK: Live Activities
+
+    private let live = LiveActivities.shared
+
+    /// Live Activities can be switched off for the app in Settings; then the Lock Screen checks only leave a note.
+    private func liveActivitiesOn() -> Bool {
+        if live.enabled { return true }
+        note("Live Activities are off (Settings → Дао-Бой) — the Lock Screen timer is NOT checked")
+        return false
+    }
+
+    private func meditationActivity(_ id: UUID) -> Activity<MeditationActivityAttributes>? {
+        Activity<MeditationActivityAttributes>.activities.first { $0.attributes.run.id == id }
+    }
+
+    private func workoutActivity(_ id: UUID) -> Activity<WorkoutActivityAttributes>? {
+        Activity<WorkoutActivityAttributes>.activities.first { $0.attributes.sessionId == id }
+    }
+
+    private func zip<A, B>(_ a: A?, _ b: B?) -> (A, B)? {
+        guard let a, let b else { return nil }
+        return (a, b)
+    }
+
+    private var liveError: String { live.lastError.map { " (\($0))" } ?? "" }
+
     private func finish() {
         let passed = results.filter(\.passed).count
         say("==== E2E: \(passed)/\(results.count) passed ====")
@@ -204,6 +241,9 @@ final class E2ERunner {
               "sets are prefilled from last time (105×12)")
         check(session.exercises[1].sets[0].weight == nil, "an exercise never done before starts empty")
         check(training.store.loadActive()?.id == session.id, "the running session is on disk")
+        if liveActivitiesOn() {
+            check(workoutActivity(session.id)?.activityState == .active, "the session is on the Lock Screen (Live Activity)\(liveError)")
+        }
 
         let slot = firstSlot
         training.setValues(slotId: slot, setIndex: 0, weight: 107.5, reps: 8, seconds: nil)
@@ -213,12 +253,23 @@ final class E2ERunner {
         training.toggleSet(slotId: slot, setIndex: 0)
         check(training.active?.exercises[0].sets[0].done == true, "set 1 ticked")
         check(training.restEndsAt != nil, "rest timer started")
+        if live.enabled {
+            await live.settle()
+            let shown = workoutActivity(session.id)?.content.state
+            let restShown = zip(shown?.restEndsAt, training.restEndsAt).map { abs($0.timeIntervalSince($1)) < 0.01 } ?? false
+            check(shown?.doneSets == 1 && restShown, "the Lock Screen shows the set and the rest")
+            if let shown { picture("30-live-workout-rest", WorkoutActivityView(state: shown, palette: .colored)) }
+        }
         let end = training.restEndsAt ?? Date()
         training.adjustRest(by: 30)
         check((training.restEndsAt ?? end).timeIntervalSince(end) > 29, "+30 moves the end of the rest")
         training.adjustRest(by: -30)
         training.skipRest()
         check(training.restEndsAt == nil, "skip ends the rest")
+        if live.enabled {
+            await live.settle()
+            check(workoutActivity(session.id)?.content.state.restEndsAt == nil, "…on the Lock Screen too")
+        }
 
         training.toggleSet(slotId: slot, setIndex: 1)
         check(training.restEndsAt != nil, "rest started after set 2")
@@ -245,6 +296,12 @@ final class E2ERunner {
         }
         let reloaded = TrainingFileStore(directory: training.store.directory).loadActive()
         check(reloaded?.doneSetCount == 3 && reloaded?.exercises[0].sets[0].weight == 107.5, "every change is on disk")
+        if live.enabled {
+            await live.settle()
+            let shown = workoutActivity(session.id)?.content.state
+            check(shown?.doneSets == 3 && shown?.exerciseIndex == 1, "the Lock Screen follows to the next exercise")
+            if let shown { picture("31-live-workout", WorkoutActivityView(state: shown, palette: .colored)) }
+        }
     }
 
     private func screensAndLinks() async {
@@ -264,6 +321,10 @@ final class E2ERunner {
             await shot("06-session")
             navigator.path = [.training, .exercise(seeded.exercises[0].exerciseId)]
             await shot("07-exercise-progress")
+        }
+        if training.active != nil {
+            check(navigator.open(LiveActivityLinks.workout) && navigator.path == [.training, .workout],
+                  "the Lock Screen link of a running session opens the session")
         }
         check(navigator.open(URL(string: "trackerrings://meditation")!) && navigator.path == [.meditation], "trackerrings://meditation opens the timer")
         await shot("08-meditation")
@@ -293,6 +354,13 @@ final class E2ERunner {
         guard let run = meditation.run else { return check(false, "timer started") }
         check(abs(run.remaining(now: Date()) - 6) < 1, "test run is 6 s long")
         check(training.store.loadMeditation()?.id == run.id, "the run is on disk")
+        let bundled = Bundle.main.url(forResource: "rings-gong-v1", withExtension: "wav").flatMap { try? Data(contentsOf: $0) }
+        check(bundled == GongSynth.wav(), "the gong for the alarm ships in the app and is the synthesised one")
+        await checkAlarmSet(run.id)
+        if liveActivitiesOn() {
+            check(meditationActivity(run.id)?.activityState == .active, "the timer is on the Lock Screen (Live Activity)\(liveError)")
+            picture("32-live-meditation", MeditationActivityView(run: run, palette: .colored, state: .init(), stale: false))
+        }
         await pause(1)
         check(meditation.audioRunning, "audio engine is running (keeps the app alive when locked)")
         check(AVAudioSession.sharedInstance().category == .playback, "audio session category is playback")
@@ -303,6 +371,17 @@ final class E2ERunner {
         check(ended && late < 1.5, "the timer ended on time (\(String(format: "%.2f", late)) s after the planned end)")
         check(meditation.finishedMinutes == 1, "one minute recorded (got \(String(describing: meditation.finishedMinutes)))")
         check(training.store.loadMeditation() == nil, "the finished run is removed from disk")
+        await checkEndSignal(run.id)
+        if live.enabled {
+            await live.settle()
+            let card = meditationActivity(run.id)
+            check(card.map { $0.activityState != .active && $0.content.state.recordedMinutes == 1 } == true,
+                  "the Lock Screen says «окончена · 1 мин»")
+            if let card {
+                picture("33-live-meditation-done", MeditationActivityView(run: run, palette: .colored, state: card.content.state, stale: false))
+                await card.end(nil, dismissalPolicy: .immediate) // a test card is not left on the Lock Screen
+            }
+        }
         await shot("11-meditation-finished")
         let written = await waitUntil(10) { await !self.health.mindfulSessions(syncId: run.id).isEmpty }
         check(written, "the session is in Apple Health as mindful minutes")
@@ -317,12 +396,65 @@ final class E2ERunner {
         meditation.finishedMinutes = nil
     }
 
+    /// Right after the start: the end is in the system's alarms (AlarmKit), so it is heard like the Clock timer.
+    private func checkAlarmSet(_ id: UUID) async {
+        let set = await waitUntil(5) { self.meditation.alarmScheduled }
+        if set {
+            check(MeditationAlarm.isScheduled(id), "the end is a system alarm — heard in silent mode and at zero media volume")
+        } else if MeditationAlarm.denied {
+            note("alarms are turned off for Дао-Бой (Settings → Дао-Бой) — the end falls back to the app's gong and a notification")
+        } else {
+            check(false, "the end is a system alarm (state \(MeditationAlarm.state(id) ?? "none"), error \(MeditationAlarm.lastError ?? "none"))")
+        }
+    }
+
+    /// Right after the end (the audio session is still active, so the volume is the one the timer saw). With the
+    /// system alarm it alone rings. Without one the gong is trusted only when it can be heard; at zero media volume
+    /// the backup notification must stay and ring.
+    private func checkEndSignal(_ id: UUID) async {
+        let volume = AVAudioSession.sharedInstance().outputVolume
+        let percent = Int((volume * 100).rounded())
+        let center = UNUserNotificationCenter.current()
+        let allowed = await center.notificationSettings().authorizationStatus == .authorized
+        let pending = await center.pendingNotificationRequests().contains { $0.identifier == MeditationTimer.notificationId }
+        if meditation.lastEndSignal == .alarm {
+            let ringing = await waitUntil(5) { MeditationAlarm.state(id) == "alerting" }
+            check(ringing, "the system alarm is ringing (media volume \(percent)%)")
+            check(!pending && !meditation.lastGongMuted, "…alone: no backup notification, no gong of the app's own on top")
+            await pause(3)
+            MeditationAlarm.stop(id)
+            let stopped = await waitUntil(5) { MeditationAlarm.state(id) == nil }
+            check(stopped, "the test alarm is stopped and gone")
+        } else if GongSynth.audible(atVolume: volume) {
+            check(!meditation.lastGongMuted && !pending,
+                  "media volume \(percent)%: the gong is heard, the backup notification is taken back")
+        } else {
+            note("media volume is at zero — the gong itself is NOT heard; checking the notification takes over")
+            check(meditation.lastGongMuted, "the timer knows its gong was silent (says so on the screen)")
+            if allowed {
+                check(pending, "the backup notification stays to signal the end (banner, vibration)")
+            } else {
+                note("notifications are not allowed for Дао-Бой — at zero volume nothing would signal the end")
+            }
+            center.removePendingNotificationRequests(withIdentifiers: [MeditationTimer.notificationId])
+        }
+    }
+
     private func meditationStopAndRestore() async {
         meditation.start(minutes: 5)
         check(meditation.run != nil, "a 5-minute timer started")
+        let early = meditation.run?.id
         await pause(2)
+        let alarmed = meditation.alarmScheduled
         meditation.stop()
         check(meditation.run == nil && meditation.finishedMinutes == nil, "stopped after 2 s: nothing recorded")
+        if alarmed, let early {
+            check(MeditationAlarm.state(early) == nil, "…and its alarm is taken back: it will not ring")
+        }
+        if live.enabled, let early {
+            await live.settle()
+            check(meditationActivity(early).map { $0.activityState == .active } != true, "…and the Lock Screen timer is gone at once")
+        }
         check(meditation.pendingCount == 0, "…and nothing queued for Apple Health")
         await pause(0.5)
         check(!meditation.audioRunning, "audio is released after an early stop")
@@ -333,7 +465,17 @@ final class E2ERunner {
         meditation.restore()
         check(meditation.run?.id == saved.id, "a running timer is picked up after a restart")
         check((meditation.run?.remaining(now: Date()) ?? 0) > 470, "…with the time that is really left")
+        if live.enabled {
+            check(meditationActivity(saved.id)?.activityState == .active, "…and its Lock Screen timer is there\(liveError)")
+        }
+        if alarmed {
+            let set = await waitUntil(5) { self.meditation.alarmScheduled }
+            check(set && MeditationAlarm.isScheduled(saved.id), "…and its end is in the system alarms")
+        }
         meditation.stop()
+        if alarmed {
+            check(MeditationAlarm.state(saved.id) == nil, "stopping it takes the alarm back")
+        }
         check(meditation.finishedMinutes == 2, "stopping it records the 2 minutes that passed")
         let written = await waitUntil(10) { await !self.health.mindfulSessions(syncId: saved.id).isEmpty }
         check(written, "…in Apple Health")
@@ -341,6 +483,17 @@ final class E2ERunner {
         let cleaned = await health.mindfulSessions(syncId: saved.id).isEmpty
         check(cleaned, "test record removed from Apple Health")
         meditation.finishedMinutes = nil
+
+        // A Lock Screen timer whose session is gone (the app was killed and its run lost) goes at the next launch.
+        if live.enabled {
+            let stray = MeditationRun(start: Date(), minutes: 5)
+            let orphan = try? Activity.request(attributes: MeditationActivityAttributes(run: stray, palette: .colored),
+                                               content: ActivityContent(state: .init(), staleDate: nil), pushType: nil)
+            check(orphan != nil, "a stray Lock Screen timer was put up for the check")
+            meditation.restore()
+            await live.settle()
+            check(orphan.map { $0.activityState == .active } != true, "a Lock Screen timer without a session is taken away at launch")
+        }
     }
 
     private func workoutToHealth() async {
@@ -406,8 +559,13 @@ final class E2ERunner {
         training.start(day: .c, location: .gym, intro: false)
         check(training.active?.exercises.count == 8, "C · ЗАЛ has 8 exercises")
         training.toggleSet(slotId: firstSlot, setIndex: 0)
+        let discarded = training.active?.id
         training.discard()
         check(training.active == nil && training.sessions.count == before, "a discarded session leaves no trace")
+        if live.enabled, let discarded {
+            await live.settle()
+            check(workoutActivity(discarded).map { $0.activityState == .active } != true, "…and is gone from the Lock Screen")
+        }
         check(training.store.loadActive() == nil && training.restEndsAt == nil, "…on disk either, and the rest timer is gone")
     }
 
@@ -430,6 +588,11 @@ final class E2ERunner {
         check(training.active?.doneSetCount == 2, "…with its 2 done sets")
         check(training.active?.exercises.first?.sets.first?.weight == 42.5, "…and its weights")
         check(training.sessions.count == 3, "the log is intact (got \(training.sessions.count))")
+        if live.enabled, let id = training.active?.id {
+            check(workoutActivity(id)?.activityState == .active, "the session is still on the Lock Screen after the restart\(liveError)")
+            check(Activity<WorkoutActivityAttributes>.activities.filter { $0.activityState == .active }.count == 1,
+                  "…exactly once")
+        }
         Navigator.shared.path = [.training]
         await shot("14-training-after-restart")
         training.discard()
@@ -458,6 +621,19 @@ final class E2ERunner {
         }
         let late = Date().timeIntervalSince(run.plannedEnd)
         let stateAtEnd = lastState
+        let alarm = meditation.lastEndSignal == .alarm
+        if alarm {
+            check(MeditationAlarm.state(run.id) == "alerting", "the end rang as a system alarm (screen locked: \(sawBackground))")
+        } else if meditation.lastGongMuted {
+            note("media volume was at zero — the end was signalled by the notification (banner, vibration), not the gong")
+        }
+        if live.enabled {
+            await live.settle()
+            let card = meditationActivity(run.id)
+            check(card?.content.state.recordedMinutes == Int((run.planned / 60).rounded()),
+                  "the gong turned the Lock Screen timer into «окончена» (screen locked: \(sawBackground))")
+            await card?.end(nil, dismissalPolicy: .immediate)
+        }
         if sawBackground {
             check(runningInBackground, "audio kept running with the screen locked")
             check(late < 2, "the gong came on time with the screen locked (\(String(format: "%.2f", late)) s late)")
@@ -470,6 +646,9 @@ final class E2ERunner {
         let active = await waitUntil(180) { UIApplication.shared.applicationState == .active }
         // A person's step, not the app's: without it the checks below still tell whether the record got through.
         if !active { note("the app was not brought back to the front within 3 minutes") }
+        if alarm {
+            MeditationAlarm.stop(run.id) // in case «Стоп» was not pressed
+        }
         await meditation.flushPending()
         let written = await waitUntil(15) { await !self.health.mindfulSessions(syncId: run.id).isEmpty }
         check(written, "the session reached Apple Health after unlocking")

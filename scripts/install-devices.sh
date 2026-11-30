@@ -10,6 +10,11 @@ ASC_ISSUER_ID=${ASC_ISSUER_ID:-cb8372f3-26ba-4fbe-874c-74d20687ad5d}
 IPHONE_ID=${IPHONE_ID:-22A33744-1902-4D08-9FE3-9EFCD34F9B30}
 WATCH_ID=${WATCH_ID:-9191F0F6-B64F-4D48-ADD0-7D6F5BC64AFA}
 BUILD_DIR=${BUILD_DIR:-$PWD/build}
+# AlarmKit (the end of a meditation as a system alarm) needs the iOS 26 SDK: Xcode 26.6 sits next to the old 15.2,
+# which stays the one xcode-select points at.
+if [ -z "${DEVELOPER_DIR:-}" ] && [ -d /Applications/Xcode-26.6.app ]; then
+  export DEVELOPER_DIR=/Applications/Xcode-26.6.app/Contents/Developer
+fi
 
 if [ "${1:-}" != "--no-build" ]; then
   xcodegen generate

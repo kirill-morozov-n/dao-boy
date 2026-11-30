@@ -238,6 +238,7 @@ final class TrainingModel: ObservableObject {
         session.health = recordedByWatch ? .awaitingWatch : .none
         active = nil
         store.saveActive(nil)
+        LiveActivities.shared.syncWorkout(nil)
         upsert(session)
         justFinished = session
         if TestHooks.watchEnabled {
@@ -253,6 +254,7 @@ final class TrainingModel: ObservableObject {
         clearRest()
         active = nil
         store.saveActive(nil)
+        LiveActivities.shared.syncWorkout(nil)
         if TestHooks.watchEnabled {
             PhoneSync.shared.sendWorkout(.make(session: session, exerciseIndex: exerciseIndex, restEndsAt: nil, restTotal: nil, phase: .discarded))
         }
@@ -359,10 +361,24 @@ final class TrainingModel: ObservableObject {
         pushState()
     }
 
+    private var liveState: LiveWorkoutState? {
+        active.map {
+            LiveWorkoutState.make(session: $0, exerciseIndex: exerciseIndex, restEndsAt: restEndsAt,
+                                  restTotal: restTotal, restSeconds: settings.restSeconds)
+        }
+    }
+
+    /// Every change of the running session goes through here: to the Lock Screen and to the watch.
     private func pushState() {
-        guard TestHooks.watchEnabled, let session = active else { return }
-        PhoneSync.shared.sendWorkout(.make(session: session, exerciseIndex: exerciseIndex, restEndsAt: restEndsAt,
-                                           restTotal: restTotal, restSeconds: settings.restSeconds))
+        let state = liveState
+        LiveActivities.shared.syncWorkout(state)
+        guard TestHooks.watchEnabled, let state else { return }
+        PhoneSync.shared.sendWorkout(state)
+    }
+
+    /// With the app in front: a Live Activity can only be started then, so catch up on one a background launch missed.
+    func syncLiveActivity() {
+        LiveActivities.shared.syncWorkout(liveState)
     }
 
     /// Wakes the watch app into a workout session so it records pulse and energy.

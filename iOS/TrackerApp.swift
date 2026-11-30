@@ -26,6 +26,10 @@ struct TrackerApp: App {
                 }
         }
         .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                meditation.syncLiveActivity()
+                training.syncLiveActivity()
+            }
             if phase == .active, model.settings.onboardingDone {
                 Task {
                     await meditation.flushPending()
@@ -63,7 +67,9 @@ final class Navigator: ObservableObject {
     func open(_ url: URL) -> Bool {
         guard url.scheme == AppConstants.urlScheme else { return false }
         switch url.host {
-        case "training", "workout": path = [.training]
+        case "training": path = [.training]
+        // The Lock Screen activity of a running session opens the session itself.
+        case "workout": path = TrainingModel.shared.active != nil ? [.training, .workout] : [.training]
         case "meditation": path = [.meditation]
         case "stretch": path = [.stretch]
         case "today": path = []

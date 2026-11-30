@@ -6,6 +6,12 @@ public enum GongSynth {
     public static let sampleRate = 44_100
     public static let seconds = 8.0
 
+    /// The app plays the gong at the media volume (that is what lets it sound in silent mode). At zero it plays and
+    /// is not heard, so the app must not count it as the signal. `volume` is `AVAudioSession.outputVolume`, 0…1.
+    public static func audible(atVolume volume: Float) -> Bool {
+        volume >= 0.01
+    }
+
     /// (frequency ratio to the fundamental, level, decay time in seconds)
     static let partials: [(ratio: Double, level: Double, decay: Double)] = [
         (1.00, 1.00, 3.2),
@@ -67,6 +73,22 @@ public enum GongSynth {
             withUnsafeBytes(of: Int16(clamped * 32_767).littleEndian) { data.append(contentsOf: $0) }
         }
         return data
+    }
+}
+
+/// What tells the person the meditation is over — exactly one of them, never two sounds at once.
+public enum MeditationEndSignal: Equatable, Sendable {
+    /// A system alarm (AlarmKit), like the Clock timer: heard with the silent switch on and the media volume at zero.
+    case alarm
+    /// The app's own gong, at the media volume.
+    case gong
+    /// The backup notification: banner and vibration, the gong at ringer volume when the phone is not silenced.
+    case notification
+
+    /// `volume` is `AVAudioSession.outputVolume`, 0…1.
+    public static func choose(alarmScheduled: Bool, audioRunning: Bool, volume: Float) -> MeditationEndSignal {
+        if alarmScheduled { return .alarm }
+        return audioRunning && GongSynth.audible(atVolume: volume) ? .gong : .notification
     }
 }
 
